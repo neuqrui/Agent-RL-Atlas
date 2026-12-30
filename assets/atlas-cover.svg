@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="320" viewBox="0 0 1200 320" role="img" aria-labelledby="title desc">
+  <title id="title">Agent RL Atlas</title>
+  <desc id="desc">A field guide to agent post-training. A marked trail climbs from data synthesis through SFT to Harness RL.</desc>
+  <defs>
+    <linearGradient id="sky" x2="1" y2=".25">
+      <stop stop-color="#121831"/><stop offset=".48" stop-color="#232352"/><stop offset="1" stop-color="#514384"/>
+    </linearGradient>
+    <radialGradient id="dawn">
+      <stop stop-color="#ffa998"/><stop offset=".47" stop-color="#c987be"/><stop offset="1" stop-color="#8e6afb" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="sun" x2="0" y2="1">
+      <stop stop-color="#fff4ce"/><stop offset="1" stop-color="#ffaca2"/>
+    </linearGradient>
+    <linearGradient id="slope" x2="0" y2="1">
+      <stop stop-color="#5652a6"/><stop offset="1" stop-color="#25254d"/>
+    </linearGradient>
+    <linearGradient id="front">
+      <stop stop-color="#141935" stop-opacity="0"/><stop offset=".5" stop-color="#171c3a"/><stop offset="1" stop-color="#121934"/>
+    </linearGradient>
+    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M0 40V0H40" stroke="#c4b5ff" stroke-opacity=".1" fill="none"/>
+    </pattern>
+    <pattern id="hatch" width="7" height="7" patternTransform="rotate(35)" patternUnits="userSpaceOnUse">
+      <path d="M0 0V7" stroke="#e5deff" stroke-opacity=".26" stroke-width="2"/>
+    </pattern>
+    <path id="star" d="M0-8 1.6-1.6 8 0 1.6 1.6 0 8-1.6 1.6-8 0-1.6-1.6Z"/>
+    <g id="pin">
+      <circle r="10" fill="#222553" stroke="#8ef7dc" stroke-width="2.5"/>
+      <circle r="4.5" fill="#8ef7dc"/>
+    </g>
+    <clipPath id="frame"><rect width="1200" height="320" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="320" fill="url(#sky)"/>
+    <ellipse cx="1010" cy="226" rx="429" ry="305" fill="url(#dawn)"/>
+    <rect width="1200" height="320" fill="url(#grid)"/>
+    <g fill="none" stroke="#fcd2e5" opacity=".31">
+      <circle cx="974" cy="154" r="126"/><circle cx="974" cy="154" r="143" stroke-dasharray="1 6" stroke-width="2"/>
+      <path d="M557 231Q791-48 1238 38" stroke-dasharray="6 9"/>
+    </g>
+    <g fill="#fff5df">
+      <use xlink:href="#star" transform="translate(736 69) scale(1.3)"/>
+      <use xlink:href="#star" x="1112" y="58"/><use xlink:href="#star" x="578" y="78"/>
+      <circle cx="481" cy="32" r="1.5"/><circle cx="625" cy="45" r="2"/><circle cx="850" cy="41" r="2"/>
+      <circle cx="682" cy="103" r="1.7"/><circle cx="781" cy="86" r="2"/><circle cx="1150" cy="95" r="2"/>
+      <circle cx="674" cy="28" r="1.3"/><circle cx="711" cy="127" r="1.5"/><circle cx="530" cy="100" r="1.3"/>
+    </g>
+    <circle cx="974" cy="154" r="95" fill="url(#sun)"/>
+    <path fill="#9d7fc7" d="M536 276 674 157 698 173 755 125 831 179 909 151 1030 183 1136 103 1165 129 1200 111V320H536Z"/>
+    <path fill="#ceacd8" d="m674 157 24 16 57-48-32 55-8-3-56 37 31-37Zm441-38 21-16 29 26-18-8-7 8-4-11-40 27Z"/>
+    <path fill="#7464b8" d="m445 320 53-42 108-84 20 7 33-30 72 44 102-107 36 25 38-9 113 61 52-46 35 15 93-26v192H498Z"/>
+    <path fill="#b69ade" d="m730 216 103-108-8 36 25-11-49 48-2-20Z"/>
+    <path fill="url(#slope)" d="M543 309 750 202 820 170 851 142 880 138 952 73 1006 128 1020 131 1072 193 1200 168V320H543Z"/>
+    <path fill="#a59ae8" d="M735 218 820 170 851 142 880 138 952 73 909 156 895 154 855 200 857 174 803 217 818 192Z"/>
+    <path fill="#fff1dc" d="M824 170 851 142 880 138 952 73 1006 128 1020 131 1048 166 981 125 979 135 949 101 937 129 932 119 906 143 917 121 884 150 857 149Z"/>
+    <path fill="#393775" d="m952 73 54 55 14 3 71 83-101-59 12 25-48-63-14 34Z"/>
+    <path fill="url(#hatch)" d="m952 73-12 78-70 89 29-63-118 77 95-94Z"/>
+    <path fill="#313061" d="m568 320 118-59 84-28 99-17 92-52 44 19 34-4 82-38 79 42v137Z"/>
+    <path fill="#554e95" d="m1039 179 82-38-28 40 6 7-103 39 42-35-35-2Z"/>
+    <path fill="#202349" d="M465 320 622 263 675 268 764 244 817 255 942 213 988 222 1111 196 1200 152V320Z"/>
+    <path fill="url(#front)" d="M180 320 477 281 520 284 604 262 715 290 819 272 883 287 1005 247 1087 234 1200 194V320Z"/>
+    <g fill="none" stroke="#9d99ef" stroke-width="1.3" opacity=".34">
+      <path d="M932 319Q988 273 1069 272T1204 219"/>
+      <path d="M967 320Q1002 285 1084 283T1205 237"/>
+      <path d="M1004 320Q1036 296 1100 295T1205 255"/>
+      <path d="M1050 320Q1086 308 1121 308T1205 274"/>
+    </g>
+    <g fill="none" stroke="#99ffe2" stroke-linecap="round">
+      <path d="M564 325C575 291 684 312 710 276S616 249 703 225 822 223 845 198 787 176 871 161 942 126 952 75" stroke-width="3.5" stroke-dasharray="5 9"/>
+      <path d="M952 73V27" stroke-width="3"/>
+    </g>
+    <path fill="#95f8d9" d="M952 27Q965 21 977 27T1000 28L991 36 1000 47Q989 51 977 46T952 46Z"/>
+    <use xlink:href="#pin" x="710" y="276"/><use xlink:href="#pin" x="845" y="198"/><use xlink:href="#pin" x="952" y="75"/>
+    <g transform="translate(84 74)">
+      <circle r="22" stroke="#8ef7dc" stroke-width="1.5" fill="none"/>
+      <path d="M-30 0H30M0-30V30" stroke="#8ef7dc" stroke-width="1.5"/>
+      <path d="M16-16 5 5-16 16-5-5Z" fill="#fff"/><path d="M16-16 5 5-5-5Z" fill="#86f6d6"/>
+    </g>
+    <g font-family="Arial, Helvetica, sans-serif">
+      <text x="128" y="81" fill="#9cf6de" font-size="19" font-weight="700" letter-spacing="3.7">POST-TRAINING FIELD GUIDE</text>
+      <text x="54" y="184" fill="#ffffff" font-size="82" font-weight="700" letter-spacing="-3.5">Agent RL <tspan fill="#95f8d9">Atlas</tspan></text>
+      <text x="60" y="250" font-size="25" fill="#e3e2fa">Data Synthesis<tspan dx="16" fill="#93f7da">→</tspan><tspan dx="16">SFT</tspan><tspan dx="16" fill="#93f7da">→</tspan><tspan dx="16">Harness RL</tspan></text>
+    </g>
+  </g>
+</svg>

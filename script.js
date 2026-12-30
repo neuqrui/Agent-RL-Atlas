@@ -1,0 +1,473 @@
+(() => {
+  const root = document.documentElement;
+  const pages = Array.from(document.querySelectorAll("section.chapter"));
+  const chapterLinks = Array.from(document.querySelectorAll(".chapter-link"));
+  const titleByPage = new Map(chapterLinks.map(link => [link.hash.slice(1), link.textContent.trim()]));
+  const nav = document.querySelector(".chapter-nav");
+  const navOpen = document.querySelector("#nav-open");
+  const navClose = document.querySelector("#nav-close");
+  const scrim = document.querySelector(".nav-scrim");
+  const tocLists = Array.from(document.querySelectorAll("[data-toc]"));
+  const pager = document.querySelector("#chapter-pager");
+  const topButton = document.querySelector("#back-top");
+  const theme = document.querySelector("#theme-toggle");
+  const dialog = document.querySelector("#search-dialog");
+  const searchOpen = document.querySelector("#search-open");
+  const searchBox = document.querySelector("#search-box");
+  const searchStatus = document.querySelector("#search-status");
+  const searchResults = document.querySelector("#search-results");
+  const homeTop = document.querySelector("#top");
+  const narrow = matchMedia("(max-width: 720px)");
+  const systemTheme = matchMedia("(prefers-color-scheme: dark)");
+  let currentPage = null;
+  let tocEntries = [];
+  let searchIndex;
+  let frame = 0;
+
+  function anchor(id, label, classes) {
+    const link = document.createElement("a");
+    link.href = "#" + id;
+    link.textContent = label;
+    if (classes) link.className = classes;
+    return link;
+  }
+
+  function fragment() {
+    try { return decodeURIComponent(location.hash.slice(1)); }
+    catch (_) { return ""; }
+  }
+
+  function headingText(heading) {
+    return Array.from(heading.childNodes)
+      .filter(node => node.nodeType !== 1 || !node.classList.contains("heading-link"))
+      .map(node => node.textContent)
+      .join("").trim();
+  }
+
+  function revealChapterLink() {
+    const active = nav.querySelector('[aria-current="page"]');
+    if (!active || !nav.clientHeight) return;
+    const bounds = nav.getBoundingClientRect();
+    const item = active.getBoundingClientRect();
+    if (item.top < bounds.top || item.bottom > bounds.bottom - item.height) {
+      nav.scrollTop += item.top - bounds.top - nav.clientHeight / 2;
+    }
+  }
+
+  function setDrawer(open, returnFocus = false) {
+    nav.classList.toggle("is-open", open);
+    scrim.classList.toggle("is-open", open);
+    scrim.hidden = !open;
+    navOpen.setAttribute("aria-expanded", String(open));
+    if (open) {
+      navClose.focus();
+      revealChapterLink();
+    }
+    else if (returnFocus) navOpen.focus();
+  }
+
+  function renderToc(page) {
+    const entries = Array.from(page.querySelectorAll("h3[data-anchor], h4[data-anchor]"));
+    if (page.id === "sources") entries.unshift(page.querySelector("h2[data-anchor]"));
+    tocEntries = entries.map(heading => ({
+      id: heading.dataset.anchor,
+      title: headingText(heading),
+      depth: heading.tagName.slice(1),
+      node: heading,
+      links: []
+    }));
+    tocLists.forEach(list => {
+      const children = tocEntries.map(entry => {
+        const link = anchor(entry.id, entry.title, "toc-link");
+        link.dataset.depth = entry.depth;
+        entry.links.push(link);
+        return link;
+      });
+      list.replaceChildren(...children);
+      list.parentElement.hidden = !entries.length;
+    });
+  }
+
+  function renderPager(index) {
+    const neighbor = (page, label) => {
+      if (!page) return document.createElement("span");
+      const link = anchor(page.id, titleByPage.get(page.id), "pager-link");
+      const hint = document.createElement("small");
+      hint.textContent = label;
+      link.prepend(hint);
+      return link;
+    };
+    pager.replaceChildren(neighbor(pages[index - 1], "← 上一章"), neighbor(pages[index + 1], "下一章 →"));
+  }
+
+  function updateToc() {
+    frame = 0;
+    let active = null;
+    const line = document.querySelector(".site-header").offsetHeight + 40;
+    for (const entry of tocEntries) {
+      if (entry.node.getBoundingClientRect().top > line) break;
+      active = entry;
+    }
+    for (const entry of tocEntries) {
+      for (const link of entry.links) {
+        if (entry === active) link.setAttribute("aria-current", "location");
+        else link.removeAttribute("aria-current");
+      }
+    }
+  }
+
+  function scheduleToc() {
+    if (!frame) frame = requestAnimationFrame(updateToc);
+  }
+
+  // Four sequences, grouped by prompt. A zero length denotes a filtered row.
+  const scenario = document.querySelector("#loss-scenario");
+  function renderLossWeights() {
+    const lengths = {
+      base: [100, 300, 800, 800],
+      long: [100, 300, 800, 1600],
+      filtered: [100, 300, 800, 0],
+      equal: [500, 500, 500, 500]
+    }[scenario.value];
+    const labels = ["A₁", "A₂", "B₁", "B₂"];
+    const total = lengths.reduce((a, b) => a + b);
+    const active = lengths.filter(Boolean).length;
+    const totals = [lengths[0] + lengths[1], lengths[2] + lengths[3]];
+    const modes = [
+      ["Token Mean", lengths.map(n => n / total)],
+      ["Sequence Mean", lengths.map(n => n ? 1 / active : 0)],
+      ["Prompt Mean", lengths.map((n, i) => n / (2 * totals[Math.floor(i / 2)]))]
+    ];
+    const percent = value => Math.round(value * 1000) / 10 + "%";
+    const chart = scenario.closest("figure");
+    chart.querySelector(".loss-legend").replaceChildren(...labels.map((name, i) => {
+      const item = document.createElement("span");
+      item.textContent = name + " · " + (lengths[i] ? lengths[i] + " tokens" : "已过滤");
+      return item;
+    }));
+    const rows = modes.map(([name, weights]) => {
+      const row = document.createElement("div");
+      const title = document.createElement("div");
+      const a = weights[0] + weights[1];
+      title.className = "loss-row-title";
+      const mode = document.createElement("strong");
+      mode.textContent = name;
+      title.append(mode, "A " + percent(a) + "　B " + percent(1 - a));
+      const bar = document.createElement("div");
+      bar.className = "loss-bar";
+      bar.setAttribute("aria-hidden", "true");
+      const values = document.createElement("div");
+      values.className = "loss-values";
+      weights.forEach((weight, i) => {
+        const segment = document.createElement("span");
+        segment.style.width = weight * 100 + "%";
+        bar.append(segment);
+        const value = document.createElement("span");
+        value.textContent = labels[i] + " " + percent(weight);
+        values.append(value);
+      });
+      row.append(title, bar, values);
+      return row;
+    });
+    chart.querySelector(".loss-rows").replaceChildren(...rows);
+  }
+  scenario.addEventListener("change", renderLossWeights);
+  renderLossWeights();
+
+  // TeX line breaks separate the main terms. Narrow columns use the additional
+  // breakpoints marked with \allowbreak, without changing the equation.
+  function renderEquations(page) {
+    if (!window.katex || !page.querySelector(".algo-math") || page.dataset.typeset) return;
+    const options = {
+      displayMode: true,
+      throwOnError: false,
+      strict: "ignore",
+      trust: context => context.command === "\\htmlClass" && context.class === "key-term"
+    };
+    for (const box of page.querySelectorAll(".algo-math")) {
+      const tex = box.textContent.trim();
+      const parts = tex.split("\\allowbreak");
+      function display(source, indent) {
+        if (source.includes("\\begin") || !source.includes("\\\\")) return source;
+        // Keep explicit alignment points in the paper layout. On a phone
+        // the continuation lines share one left margin.
+        if (source.includes("&")) return "\\begin{aligned}" + source + "\\end{aligned}";
+        const rows = source.split("\\\\");
+        return "\\begin{aligned}&" + rows.join("\\\\&" + indent) + "\\end{aligned}";
+      }
+      katex.render(display(parts.join(""), "\\qquad\\qquad\\quad "), box, options);
+      if (parts.length > 1) {
+        const compact = document.createElement("div");
+        compact.className = "algo-math compact";
+        katex.render(display(parts.join("\\\\").replaceAll("&", ""), "\\quad "), compact, options);
+        box.classList.add("wide");
+        box.after(compact);
+      }
+    }
+    page.dataset.typeset = "true";
+  }
+
+  window.addEventListener("beforeprint", () => pages.forEach(renderEquations));
+
+  // A trajectory and a score comparison each have a local panel selector.
+  for (const group of document.querySelectorAll(".rua-choices")) {
+    const buttons = [...group.querySelectorAll("button")];
+    const panels = [...group.parentElement.querySelectorAll(".rua-step, .rua-series")];
+    const show = index => {
+      panels.forEach((panel, i) => {
+        panel.hidden = i !== index;
+        buttons[i].setAttribute("aria-pressed", String(i === index));
+      });
+    };
+    buttons.forEach((button, i) => button.addEventListener("click", () => show(i)));
+    show(0);
+  }
+  const replays = document.querySelectorAll(".rua-movie video");
+  for (const replay of replays) {
+    replay.addEventListener("play", () => {
+      for (const other of replays) if (other !== replay) other.pause();
+    });
+  }
+
+  function route(focus = false) {
+    const id = fragment();
+    const target = id ? document.getElementById(id) : null;
+    const page = target?.closest("section.chapter") || (id === "main" && currentPage) || pages[0];
+    const changed = page !== currentPage;
+    if (changed) {
+      const index = pages.indexOf(page);
+      currentPage?.querySelectorAll("video").forEach(video => video.pause());
+      currentPage = page;
+      pages.forEach(section => { section.hidden = section !== page; });
+      renderEquations(page);
+      homeTop.hidden = page.id !== "sources";
+      chapterLinks.forEach(link => {
+        if (link.hash === "#" + page.id) {
+          link.setAttribute("aria-current", "page");
+          const menu = link.closest(".algo-menu");
+          if (menu) menu.open = true;
+        } else link.removeAttribute("aria-current");
+      });
+      revealChapterLink();
+      renderToc(page);
+      renderPager(index);
+      document.title = page.id === "sources" ? "Agent RL Atlas" : titleByPage.get(page.id) + " · Agent RL Atlas";
+      document.querySelector(".mobile-toc").open = false;
+    }
+    if (id === "main") {
+      document.querySelector("main").focus({preventScroll: true});
+    } else if (target && target !== page && target.closest("section.chapter") === page) {
+      if (target.tagName === "DETAILS") target.open = true;
+      const fold = target.closest("details");
+      if (fold) fold.open = true;
+      target.scrollIntoView({block: "start"});
+      if (focus) {
+        target.setAttribute("tabindex", "-1");
+        target.focus({preventScroll: true});
+      }
+    } else {
+      window.scrollTo(0, 0);
+      if (focus) {
+        const heading = (page.id === "sources" ? homeTop : page).querySelector("h1,h2");
+        heading.setAttribute("tabindex", "-1");
+        heading.focus({preventScroll: true});
+      }
+    }
+    scheduleToc();
+  }
+
+  function go(id, focus = true) {
+    const next = "#" + id;
+    if (location.hash !== next) history.pushState(null, "", next);
+    setDrawer(false);
+    route(focus);
+  }
+
+  function syncTheme() {
+    const dark = (root.dataset.theme || (systemTheme.matches ? "dark" : "light")) === "dark";
+    theme.textContent = dark ? "☀" : "☾";
+    const label = dark ? "切换浅色模式" : "切换深色模式";
+    theme.setAttribute("aria-label", label);
+    theme.title = label;
+    return dark;
+  }
+
+  try {
+    const preference = localStorage.getItem("agentic-rl-docs-theme");
+    if (preference === "dark" || preference === "light") root.dataset.theme = preference;
+  } catch (_) { /* File previews can disable storage. */ }
+  theme.addEventListener("click", () => {
+    root.dataset.theme = syncTheme() ? "light" : "dark";
+    syncTheme();
+    try { localStorage.setItem("agentic-rl-docs-theme", root.dataset.theme); }
+    catch (_) { /* The setting still applies to this view. */ }
+  });
+  systemTheme.addEventListener("change", syncTheme);
+  syncTheme();
+
+  const normalize = value => value.normalize("NFKC").toLowerCase();
+  function collectSearchIndex() {
+    const records = [];
+    for (const page of pages) {
+      const pageTitle = titleByPage.get(page.id);
+      let record = {id: page.id, label: pageTitle, pageTitle, text: ""};
+      records.push(record);
+      for (const node of page.querySelectorAll("h3[data-anchor], h4[data-anchor], p, pre, li, dd:not(.eq-definitions dd), .eq-definitions dt, td, th, summary, figcaption")) {
+        if (node.matches("h3,h4")) {
+          record = {id: node.dataset.anchor, label: headingText(node), pageTitle, text: ""};
+          records.push(record);
+        } else {
+          record.text += " " + node.textContent.replace(/\s+/g, " ").trim();
+        }
+      }
+    }
+    return records.map(record => ({
+      ...record,
+      keyword: normalize(record.label),
+      haystack: normalize(record.label + " " + record.pageTitle + record.text)
+    }));
+  }
+
+  function renderSearch() {
+    const query = normalize(searchBox.value.trim());
+    searchResults.replaceChildren();
+    if (!query) {
+      searchStatus.textContent = "搜索标题、正文、案例和代码。";
+      return;
+    }
+    if (!searchIndex) searchIndex = collectSearchIndex();
+    const terms = query.split(/\s+/);
+    const matches = searchIndex
+      .filter(record => terms.every(term => record.haystack.includes(term)))
+      .map(record => ({
+        record,
+        score: (record.keyword === query ? 12 : 0) + terms.reduce((acc, term) => acc + (record.keyword.includes(term) ? 3 : 0), 0)
+      }))
+      .sort((left, right) => right.score - left.score);
+    searchStatus.textContent = matches.length ? "找到 " + matches.length + " 条结果" : "没有找到结果。";
+    for (const {record} of matches) {
+      const li = document.createElement("li");
+      const link = anchor(record.id, "", "search-result");
+      const title = document.createElement("strong");
+      title.textContent = record.label;
+      const excerpt = document.createElement("span");
+      const position = normalize(record.text).indexOf(terms[0]);
+      const start = Math.max(0, position - 18);
+      const snippet = record.text.slice(start, start + 100).trim();
+      excerpt.textContent = record.pageTitle + (snippet ? " · " + (start ? "…" : "") + snippet + (start + 100 < record.text.length ? "…" : "") : "");
+      link.append(title, excerpt);
+      li.append(link);
+      searchResults.append(li);
+    }
+  }
+
+  const viewer = document.querySelector("#figure-viewer");
+  const preview = viewer.querySelector("img");
+  for (const img of document.querySelectorAll(".paper-chart img")) {
+    const link = img.closest("a");
+    link.setAttribute("aria-haspopup", "dialog");
+    link.addEventListener("click", event => {
+      if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || !img.naturalWidth) return;
+      event.preventDefault();
+      const figure = img.closest("figure");
+      viewer.querySelector("#figure-name").textContent = figure.querySelector("figcaption a").textContent;
+      preview.src = img.currentSrc;
+      preview.alt = img.alt;
+      viewer.showModal();
+      preview.parentElement.scrollTo(0, 0);
+    });
+  }
+  viewer.querySelector("button").addEventListener("click", () => viewer.close());
+  viewer.addEventListener("click", event => {
+    if (event.target === viewer) viewer.close();
+  });
+  window.addEventListener("hashchange", () => viewer.close());
+
+  function openSearch() {
+    if (!dialog.open) dialog.showModal();
+    searchBox.focus();
+    searchBox.select();
+  }
+
+  searchOpen.addEventListener("click", openSearch);
+  searchBox.addEventListener("input", renderSearch);
+  dialog.addEventListener("click", event => {
+    if (event.target === dialog || event.target.closest("[data-close-search]")) dialog.close();
+  });
+  document.addEventListener("keydown", event => {
+    if (event.isComposing || viewer.open) return;
+    if (event.key === "Escape" && nav.classList.contains("is-open")) setDrawer(false, true);
+    if (event.key === "/" && !dialog.open && !event.target.closest("input,textarea,[contenteditable]")) {
+      event.preventDefault();
+      openSearch();
+    }
+    if (!dialog.open) return;
+    const results = Array.from(searchResults.querySelectorAll("a"));
+    if (event.key === "Enter" && event.target === searchBox && results.length) {
+      event.preventDefault();
+      results[0].click();
+    } else if ((event.key === "ArrowDown" || event.key === "ArrowUp") && results.length) {
+      event.preventDefault();
+      const index = results.indexOf(document.activeElement);
+      const next = index + (event.key === "ArrowDown" ? 1 : -1);
+      if (next < 0) searchBox.focus();
+      else results[Math.min(next, results.length - 1)].focus();
+    }
+  });
+  document.addEventListener("click", event => {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link || event.defaultPrevented || event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (dialog.open) dialog.close();
+    go(link.hash.slice(1), event.detail === 0);
+  });
+
+  for (const pre of document.querySelectorAll("main pre")) {
+    const code = pre.querySelector("code");
+    if (!code) continue;
+    const wrapper = document.createElement("div");
+    wrapper.className = "code-wrap";
+    pre.before(wrapper);
+    wrapper.append(pre);
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "copy-button";
+    button.textContent = "复制";
+    button.setAttribute("aria-label", "复制代码");
+    let timer;
+    button.addEventListener("click", async () => {
+      let copied = false;
+      try {
+        await navigator.clipboard.writeText(code.textContent);
+        copied = true;
+      } catch (_) {
+        const field = document.createElement("textarea");
+        field.value = code.textContent;
+        field.style.cssText = "position:fixed;left:-9999px;top:0";
+        document.body.append(field);
+        field.select();
+        try { copied = document.execCommand("copy"); } catch (_) { /* Clipboard permission. */ }
+        field.remove();
+        button.focus();
+      }
+      button.textContent = copied ? "已复制" : "复制失败";
+      clearTimeout(timer);
+      timer = setTimeout(() => { button.textContent = "复制"; }, 1400);
+    });
+    wrapper.append(button);
+  }
+
+  navOpen.addEventListener("click", () => setDrawer(!nav.classList.contains("is-open")));
+  navClose.addEventListener("click", () => setDrawer(false, true));
+  scrim.addEventListener("click", () => setDrawer(false, true));
+  narrow.addEventListener("change", event => { if (!event.matches) setDrawer(false); });
+  topButton.addEventListener("click", () => go(currentPage.id));
+  window.addEventListener("popstate", () => route());
+  window.addEventListener("hashchange", () => route());
+  window.addEventListener("scroll", scheduleToc, {passive: true});
+  window.addEventListener("resize", scheduleToc);
+
+  root.classList.add("docs-ready");
+  route();
+  document.querySelectorAll("[data-enhanced]").forEach(element => { element.hidden = false; });
+})();

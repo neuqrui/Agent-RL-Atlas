@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="780" viewBox="0 0 920 780" role="img" aria-labelledby="title desc">
+<title id="title">General Work 实验中的任务合成与采样</title>
+<desc id="desc">Office 通过模板匹配、任务设计、出题和独立审题形成文件任务。MCP 通过环境构建、场景生成、出题和程序检查形成业务任务。两条路线均交给 OpenCode 执行，分别筛选示范和审计训练环境。</desc>
+<style>
+text {font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;fill:#25243a}
+.title {font-size:21px;font-weight:700}
+.role {font-size:18px;font-weight:650}
+.desc {font-size:16px;fill:#4e566e}
+.num {font-family:ui-monospace,monospace;font-size:14px;font-weight:650}
+.office {fill:#5e40ac} .mcp {fill:#066652} .mid {fill:#3c5379}
+.path {stroke:#99a3bb;stroke-width:1.6;fill:none;stroke-linejoin:round}
+</style>
+<defs><marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0L8 4 0 8Z" fill="#8593ae"/></marker></defs>
+<rect width="100%" height="100%" fill="#fff"/>
+<rect x="18" y="16" width="884" height="64" rx="9" fill="#f4f6fa" stroke="#dce1ea"/>
+<text x="460" y="43" class="role mid" text-anchor="middle">原始材料  ·  2,695 个已审材料包</text>
+<text x="460" y="66" class="desc" text-anchor="middle">文件画像  →  组包提案  →  证据复核</text>
+<path class="path" d="M460 80V96M232 96H688M232 96V111M688 96V111"/>
+<path class="path" d="M232 96V110" marker-end="url(#arrow)"/>
+<rect x="18" y="112" width="428" height="403" rx="11" fill="#ffffff" stroke="#d7caee"/>
+<rect x="19" y="113" width="426" height="52" rx="10" fill="#f0ebfc" stroke="none"/>
+<text x="38" y="147" class="title office" text-anchor="start">Office   /   文件交付</text>
+<rect x="36" y="175" width="33" height="26" rx="5" fill="#f0ebfc" stroke="none"/>
+<text x="52" y="193" class="num office" text-anchor="middle">01</text>
+<path d="M52 206v41" stroke="#d7caee" stroke-width="1.5"/>
+<text x="82" y="194" class="role" text-anchor="start">Classifier</text>
+<text x="82" y="220" class="desc" text-anchor="start">读取附件，为材料匹配任务模板</text>
+<rect x="36" y="252" width="33" height="26" rx="5" fill="#f0ebfc" stroke="none"/>
+<text x="52" y="270" class="num office" text-anchor="middle">02</text>
+<path d="M52 283v41" stroke="#d7caee" stroke-width="1.5"/>
+<text x="82" y="271" class="role" text-anchor="start">Designer</text>
+<text x="82" y="297" class="desc" text-anchor="start">设计可选任务，按材料包 ID 确定规格</text>
+<rect x="36" y="329" width="33" height="26" rx="5" fill="#f0ebfc" stroke="none"/>
+<text x="52" y="347" class="num office" text-anchor="middle">03</text>
+<path d="M52 360v41" stroke="#d7caee" stroke-width="1.5"/>
+<text x="82" y="348" class="role" text-anchor="start">Writer</text>
+<text x="82" y="374" class="desc" text-anchor="start">编写题面、参考交付与验收断言</text>
+<rect x="36" y="406" width="33" height="26" rx="5" fill="#f0ebfc" stroke="none"/>
+<text x="52" y="424" class="num office" text-anchor="middle">04</text>
+<text x="82" y="425" class="role" text-anchor="start">Checker</text>
+<text x="82" y="451" class="desc" text-anchor="start">核对材料与评分依据，驳回时交 Writer 修订</text>
+<rect x="19" y="469" width="426" height="45" rx="9" fill="#f0ebfc" stroke="none"/>
+<text x="230" y="497" class="role office" text-anchor="middle">469 道通过审题  ·  449 条采样记录</text>
+<path class="path" d="M688 96V110" marker-end="url(#arrow)"/>
+<rect x="474" y="112" width="428" height="403" rx="11" fill="#ffffff" stroke="#b7ded1"/>
+<rect x="475" y="113" width="426" height="52" rx="10" fill="#e3f5ef" stroke="none"/>
+<text x="494" y="147" class="title mcp" text-anchor="start">MCP   /   业务操作</text>
+<rect x="492" y="175" width="33" height="26" rx="5" fill="#e3f5ef" stroke="none"/>
+<text x="508" y="193" class="num mcp" text-anchor="middle">01</text>
+<path d="M508 206v41" stroke="#b7ded1" stroke-width="1.5"/>
+<text x="538" y="194" class="role" text-anchor="start">World Builder</text>
+<text x="538" y="220" class="desc" text-anchor="start">按公司配置构建业务数据与工具环境</text>
+<rect x="492" y="252" width="33" height="26" rx="5" fill="#e3f5ef" stroke="none"/>
+<text x="508" y="270" class="num mcp" text-anchor="middle">02</text>
+<path d="M508 283v41" stroke="#b7ded1" stroke-width="1.5"/>
+<text x="538" y="271" class="role" text-anchor="start">Scenario Generator</text>
+<text x="538" y="297" class="desc" text-anchor="start">根据环境索引提出候选业务场景</text>
+<rect x="492" y="329" width="33" height="26" rx="5" fill="#e3f5ef" stroke="none"/>
+<text x="508" y="347" class="num mcp" text-anchor="middle">03</text>
+<path d="M508 360v41" stroke="#b7ded1" stroke-width="1.5"/>
+<text x="538" y="348" class="role" text-anchor="start">Task Author</text>
+<text x="538" y="374" class="desc" text-anchor="start">编写题面、初态补丁与验收程序</text>
+<rect x="492" y="406" width="33" height="26" rx="5" fill="#e3f5ef" stroke="none"/>
+<text x="508" y="424" class="num mcp" text-anchor="middle">04</text>
+<text x="538" y="425" class="role" text-anchor="start">Gate Check  ·  程序</text>
+<text x="538" y="451" class="desc" text-anchor="start">应用补丁，检查数据与初态下的评分结果</text>
+<rect x="475" y="469" width="426" height="45" rx="9" fill="#e3f5ef" stroke="none"/>
+<text x="686" y="497" class="role mcp" text-anchor="middle">830 份完整任务包  ·  829 条采样记录</text>
+<path class="path" d="M232 515V535H688V515"/>
+<path class="path" d="M460 535v18" marker-end="url(#arrow)"/>
+<rect x="18" y="555" width="884" height="75" rx="10" fill="#f4f6fa" stroke="#dce1ea"/>
+<text x="460" y="584" class="title mid" text-anchor="middle">OpenCode Solver  ×  程序评分</text>
+<text x="460" y="612" class="desc" text-anchor="middle">27B 从独立初态执行，收集 1,278 条运行记录，保留交付物或业务终态</text>
+<path class="path" d="M460 630V648M232 648H688"/>
+<path class="path" d="M232 648V665" marker-end="url(#arrow)"/>
+<path class="path" d="M688 648V665" marker-end="url(#arrow)"/>
+<rect x="18" y="667" width="428" height="99" rx="10" fill="#fafbfe" stroke="#d8dfea"/>
+<text x="38" y="694" class="role mid" text-anchor="start">SFT   /   筛选示范</text>
+<text x="38" y="721" class="desc" text-anchor="start">复核得分、完成状态与轨迹长度</text>
+<text x="38" y="749" class="role" text-anchor="start">历史 472 条   →   公开 449 条</text>
+<rect x="474" y="667" width="428" height="99" rx="10" fill="#fafbfe" stroke="#d8dfea"/>
+<text x="494" y="694" class="role mid" text-anchor="start">RL   /   审计任务</text>
+<text x="494" y="721" class="desc" text-anchor="start">检查初态、修订验收规则与 Rubric</text>
+<text x="494" y="749" class="role" text-anchor="start">候选 400 题   →   保留 398 题</text>
+</svg>

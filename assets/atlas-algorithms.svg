@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1200" height="546" viewBox="0 0 1200 546" role="img" aria-labelledby="title desc">
+  <title id="title">Agent RL Atlas · 23 个后训练专题</title>
+  <desc id="desc">四色线路按章节分组。策略优化 8 节，奖励与优势 7 节，SFT 与蒸馏 6 节，模型合并 2 节。站点表示阅读主题。</desc>
+  <defs>
+    <pattern id="grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="1.1" fill="#dce0ee"/>
+    </pattern>
+    <circle id="stop" r="8" fill="white" stroke-width="4.5"/>
+    <g id="four">
+      <path d="M335 0H1126"/>
+      <use xlink:href="#stop" x="422"/><use xlink:href="#stop" x="625"/>
+      <use xlink:href="#stop" x="829"/><use xlink:href="#stop" x="1032"/>
+    </g>
+    <g id="three">
+      <path d="M335 0H1126"/>
+      <use xlink:href="#stop" x="422"/><use xlink:href="#stop" x="726"/><use xlink:href="#stop" x="1032"/>
+    </g>
+    <path id="split" d="M285 0H300Q311 0 318-11L326-23Q333-34 345-34M300 0Q311 0 318 11L326 23Q333 34 345 34"/>
+  </defs>
+  <rect width="1200" height="546" rx="20" fill="#f8f9ff"/>
+  <rect width="1200" height="546" rx="20" fill="url(#grid)"/>
+  <g fill="none" stroke-width="6" stroke-linecap="round">
+    <g stroke="#7156d6">
+      <path d="M63 273V142Q63 100 105 100H150"/>
+      <use xlink:href="#split" y="100"/>
+      <use xlink:href="#four" y="66"/><use xlink:href="#four" y="134"/>
+      <path d="M1126 66a34 34 0 0 1 0 68"/>
+    </g>
+    <g stroke="#0b968a">
+      <path d="M63 273 85 257Q98 247 117 247H150"/>
+      <use xlink:href="#split" y="247"/>
+      <use xlink:href="#three" y="213"/><use xlink:href="#four" y="281"/>
+      <path d="M1126 213a34 34 0 0 1 0 68"/>
+    </g>
+    <g stroke="#3577c5">
+      <path d="M63 273 92 304Q106 319 106 336V362Q106 394 138 394H150"/>
+      <use xlink:href="#split" y="394"/>
+      <use xlink:href="#three" y="360"/><use xlink:href="#three" y="428"/>
+      <path d="M1126 360a34 34 0 0 1 0 68"/>
+    </g>
+    <g stroke="#d47a36">
+      <path d="M63 273V455Q63 497 105 497H150M285 497H1160"/>
+      <use xlink:href="#stop" x="550" y="497"/><use xlink:href="#stop" x="923" y="497"/>
+      <path d="M1160 487V507"/>
+    </g>
+  </g>
+  <g transform="translate(63 273)">
+    <circle r="35" fill="#202546" stroke="white" stroke-width="4"/>
+    <circle r="23" stroke="#96f7dc" stroke-width="1.5" fill="none"/>
+    <path d="M-28 0H28M0-28V28" stroke="#96f7dc" stroke-width="1.5"/>
+    <path d="M16-16 5 5-16 16-5-5Z" fill="#fff"/><path d="M16-16 5 5-5-5Z" fill="#86f6d6"/>
+  </g>
+  <g text-anchor="middle" font-family="Arial, Helvetica, PingFang SC, Microsoft YaHei, Noto Sans CJK SC, sans-serif" font-size="23" font-weight="600" fill="#192541">
+    <g font-weight="700">
+      <rect x="126" y="72" width="165" height="56" rx="14" fill="#e9e5ff"/>
+      <text x="208" y="108" fill="#553ab6">策略优化</text>
+      <rect x="126" y="219" width="165" height="56" rx="14" fill="#d6f4ee"/>
+      <text x="208" y="255" fill="#006d65">奖励与优势</text>
+      <rect x="126" y="366" width="165" height="56" rx="14" fill="#deedff"/>
+      <text x="208" y="402" fill="#225fa8">SFT 与蒸馏</text>
+      <rect x="126" y="469" width="165" height="56" rx="14" fill="#ffead9"/>
+      <text x="208" y="505" fill="#9b4d14">模型合并</text>
+    </g>
+    <g transform="translate(0 46)">
+      <text x="422">PPO</text><text x="625">GRPO</text><text x="829">DAPO</text><text x="1032">GSPO</text>
+    </g>
+    <g transform="translate(0 114)">
+      <text x="422">CISPO</text><text x="625">IcePop</text><text x="829">直接双侧 IS</text><text x="1032">SAPO</text>
+    </g>
+    <g transform="translate(0 193)">
+      <text x="422">Agentic GRM</text><text x="726">GRS</text><text x="1032">GAR</text>
+    </g>
+    <g transform="translate(0 261)" font-size="21">
+      <text x="422">分段行为惩罚</text><text x="625">组相对长度惩罚</text><text x="829">推理预算控制</text><text x="1032">推理与轮次联合惩罚</text>
+    </g>
+    <g transform="translate(0 340)">
+      <text x="422">SFT</text><text x="726">FTPO</text><text x="1032">OPD</text>
+    </g>
+    <g transform="translate(0 408)">
+      <text x="422">MOPD</text><text x="726">MOPD²</text><text x="1032">分阶段延长轨迹</text>
+    </g>
+    <g transform="translate(0 477)">
+      <text x="550">残差合并</text><text x="923">ISO-RAM</text>
+    </g>
+  </g>
+</svg>
