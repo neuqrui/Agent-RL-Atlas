@@ -8,15 +8,32 @@
 
 顶部「计时详情」可查看策略耗时、首个动作帧、通信往返和画面传输估计，并导出当前服务会话的 CSV。历史菜单列出本次服务启动后执行的任务，重置场景仍能回看。图片和历史轨迹按需从仿真机读取。
 
+## 文件导览
+
+在 Atlas 根目录运行 `python -m rua_console.server`。浏览器连接本机的 Python 服务，本机服务再通过标准输入输出与仿真进程通信。模拟器可以在同一台机器上，也可以通过 SSH 运行在另一台机器上。
+
+| 文件或目录 | 职责 |
+|---|---|
+| [server.py](server.py) | 启动网页、管理场景与命令、接收仿真状态 |
+| [static/](static/) | 主相机、腕部小窗、右侧模型轨迹、计时和麦克风 |
+| [voice.py](voice.py) | 接收音频块、增量识别和断句 |
+| [timing.py](timing.py) | 汇总本地与仿真机计时，计算暂停时长并导出 CSV |
+| [trace_store.py](trace_store.py) | 合并实时轨迹，按需读取历史请求和图片 |
+| [worker/](worker/) | 加载 LIBERO，执行模型代码，响应改令，回传相机和工具结果 |
+| [requirements.txt](requirements.txt) | 语音识别所需的本地依赖 |
+| [test_console.py](test_console.py) | 检查场景、指令切换、历史记录和暂停计时 |
+
+想增加任务时先看 [scenes.json](static/scenes.json)。想切换定位方法时先看 [config.example](worker/config.example)。控制台不需要启动训练进程。可以先用 `python -m unittest rua_console.test_console` 检查本地代码，无需连接 GPU。
+
 ## LIBERO
 
-在 Linux 仿真机，从仓库根目录进入 `harness-rl/` 后执行。准备好 Git、Python 3.11 和上游渲染依赖。部署控制台时无需安装训练框架。
+在 Linux 仿真机，从 Atlas 仓库根目录执行。准备好 Git、Python 3.11 和上游渲染依赖。部署控制台时无需安装训练框架。
 
 ```bash
-bash setup.sh rua
-bash setup.sh rua_console
+bash harness-rl/setup.sh rua
+bash harness-rl/setup.sh rua_console
 (
-  cd .deps/coder
+  cd harness-rl/.deps/coder
   PYTHON=python3.11 bash install/libero.sh "$PWD/.envs/libero"
   .envs/libero/bin/python -c 'import cv2' || .envs/libero/bin/python -m pip install 'opencv-python-headless<4.12'
 )
@@ -27,7 +44,7 @@ bash setup.sh rua_console
 **使用 SAM 3 时**，需先获准访问权重，按上游说明配置下载或指定 `SAM3_CHECKPOINT_PATH`。另开终端启动服务，下面的 GPU 编号按实际资源调整。仅运行默认深度定位控制台可跳过此步。
 
 ```bash
-cd .deps/coder
+cd harness-rl/.deps/coder
 PYTHON=python3.11 bash install/sam3.sh "$PWD/.envs/sam3" "$PWD/.envs/sam3-checkpoint"
 source .envs/sam3/pyrua-sam3.env
 python -m pyrualean.hosts.sam3_service --host 127.0.0.1 --port 8455 --gpu 0
@@ -43,7 +60,7 @@ vllm serve /models/rua-4b-rl --host 127.0.0.1 --port 8000 \
   --enable-auto-tool-choice --tool-call-parser qwen3_coder
 ```
 
-在仿真机的 `harness-rl/` 目录执行 `cp -n rua_console/worker/config.example rua_console/worker/config.local`。编辑本机的 `config.local`，每次加载场景时工作进程都会读取它。
+在仿真机的 Atlas 根目录执行 `cp -n rua_console/worker/config.example rua_console/worker/config.local`。编辑本机的 `config.local`，每次加载场景时工作进程都会读取它。
 
 | 设置 | 用途 |
 |---|---|
@@ -55,7 +72,7 @@ vllm serve /models/rua-4b-rl --host 127.0.0.1 --port 8000 \
 
 ## 浏览器
 
-在电脑上进入同一份仓库的 `harness-rl/` 目录。文字控制只依赖 Python 标准库。语音使用本机 CPU，需要提前缓存模型。可只下载要用的语言。
+在电脑上进入 Atlas 仓库根目录。文字控制只依赖 Python 标准库。语音使用本机 CPU，需要提前缓存模型。可只下载要用的语言。
 
 ```bash
 python3.12 -m venv .venv
@@ -64,9 +81,11 @@ python -m pip install -r rua_console/requirements.txt
 python -c 'from faster_whisper import WhisperModel; [WhisperModel(n,device="cpu",compute_type="int8") for n in ("base","base.en")]'
 # 如果模拟器就在本机，请跳过下面两行。SSH 别名应当支持非交互登录。
 export RUA_SSH=robot-gpu
-export RUA_REMOTE_DIR=/absolute/path/to/Agent-RL-Atlas/harness-rl
+export RUA_REMOTE_DIR=/absolute/path/to/Agent-RL-Atlas
 python -m rua_console.server
 ```
+
+如果之前在 `harness-rl/` 启动控制台，迁移后请在两端都从仓库根目录启动。将本地配置移到 `rua_console/worker/config.local`，并把 `RUA_REMOTE_DIR` 设为远端仓库根目录。
 
 打开 [127.0.0.1:8836](http://127.0.0.1:8836/)。端口已占用时可改用 `RUA_PORT=8848 python -m rua_console.server`。可用 `RUA_SCENE` 指定默认场景序号，从 0 开始。网页只监听本机。远程模式通过 SSH 启动工作进程并收发状态与画面，远端无需开放网页端口。
 

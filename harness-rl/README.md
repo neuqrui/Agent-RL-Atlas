@@ -2,9 +2,22 @@
 
 这套代码让同一个多轮训练框架执行两类任务。机械臂策略生成 Python，在 LIBERO 中移动和抓取。办公策略通过 OpenCode 操作文件或 MCP 工具。两者共用 Uni-Agent 的请求网关、轨迹采集和 veRL 的参数更新。
 
-[Uni-Agent 源码](uni-agent/uni_agent/) · [网关与训练入口](uni-agent/README.md) · [观看实录与实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo) · [本地语音控制台](rua_console/README.md) · [上游依赖与改动](THIRD_PARTY.md)
+[Uni-Agent 源码](uni-agent/uni_agent/) · [网关与训练入口](uni-agent/README.md) · [观看实录与实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo) · [本地语音控制台](../rua_console/README.md) · [上游依赖与改动](THIRD_PARTY.md)
 
-![LIBERO 控制台的主画面、腕部相机和语音操作区](rua_console/preview.jpg)
+## 代码导览
+
+从 [run.sh](run.sh) 开始。第一个参数 `office` 或 `rua` 选择任务，第二个参数选择数据准备、训练或配置检查。两个任务用同一个训练入口。
+
+| 要找的内容 | 位置 |
+|---|---|
+| 模型路径、GPU 数、上下文长度和采样规模 | [configs/](configs/) |
+| 一条任务如何变成训练样本，两个执行器有何区别 | [training/](training/) |
+| 模型请求、历史前缀比较和多轮轨迹 | [uni-agent/](uni-agent/) · [我们改过的五个文件](uni-agent/CHANGES.md) |
+| 安装 veRL、应用训练补丁 | [setup.sh](setup.sh) · [patches/verl/](patches/verl/) |
+| 不启动训练就能检查的行为 | [tests/](tests/) |
+| 外部仓库版本和许可 | [THIRD_PARTY.md](THIRD_PARTY.md) · [LICENSES/](LICENSES/) |
+
+## 两组实验
 
 | 环节 | RUA | Office / MCP |
 |---|---|---|
@@ -41,7 +54,7 @@ bash run.sh office config
 
 ### 1. 采集成功示范
 
-按[模拟器安装步骤](rua_console/README.md#libero)准备 LIBERO，并启动 SAM 3 与兼容 OpenAI 工具调用的教师模型服务。以下命令使用独立的模拟器 Python。调试时可在采集命令后加 `--limit 1`。
+在仓库根目录按[模拟器安装步骤](../rua_console/README.md#libero)准备 LIBERO，回到 `harness-rl/`，并启动 SAM 3 与兼容 OpenAI 工具调用的教师模型服务。以下命令使用独立的模拟器 Python。调试时可在采集命令后加 `--limit 1`。
 
 ```bash
 export SAM3_ENDPOINT=127.0.0.1:8455
@@ -91,7 +104,7 @@ MODEL_PATH="$PWD/runs/office/sft/global_step_168/huggingface" bash run.sh office
 
 ## 修改实验
 
-- [run.sh](run.sh) 统一处理数据准备、SFT、GRPO、目录和训练前检查。[training/options.sh](training/options.sh) 保存公共训练配置。
+- [run.sh](run.sh) 统一处理数据准备、SFT、GRPO、目录和训练前检查。[training/common/options.sh](training/common/options.sh) 保存公共训练配置。
 - [training/rua](training/rua) 与 [training/office](training/office) 各自实现数据转换、环境运行、奖励和专用参数。切换任务无需复制训练器。
 - 环境变量 `GPUS`、`ROLLOUT_CONCURRENCY`、`TRAIN_PROMPTS`、`MINI_BATCH`、`ROLLOUTS` 和 `TOTAL_STEPS` 控制规模。使用 `bash run.sh rua plan` 检查参数。办公任务需要保持 `MINI_BATCH=TRAIN_PROMPTS`。资源预算还需计入视觉服务或评审服务。
 - 使用可信模型与任务包，在独立环境中执行模型生成的程序。默认只写本地日志。权重、数据、音频和运行目录均不随源码分发。

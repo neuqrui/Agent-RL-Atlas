@@ -9,5 +9,5 @@ export RUA_LOCATOR=depth
 # export LOCATOR_MODEL=rua-4b-sft
 # For RUA_LOCATOR=sam3, start the segmentation service first.
 # export SAM3_ENDPOINT=127.0.0.1:8455
-# export LIBERO_ENV="$PWD/.deps/coder/.envs/libero"
-# export DUPLEX_ROOT="$PWD/.deps/duplex"
+# export LIBERO_ENV="$PWD/harness-rl/.deps/coder/.envs/libero"
+# export DUPLEX_ROOT="$PWD/harness-rl/.deps/duplex"

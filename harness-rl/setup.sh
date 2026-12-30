@@ -17,7 +17,7 @@ checkout() {
     [[ "$(git -C "$path" rev-parse HEAD)" == "$rev" ]] || { echo "Wrong dependency revision in $path" >&2; exit 1; }
 }
 apply_once() {
-    local file="$root/training/patches/$2.patch"
+    local file="$root/patches/verl/$2.patch"
     if ! git -C "$root/$1" apply --reverse --check "$file" 2>/dev/null; then
         git -C "$root/$1" apply --check "$file"
         git -C "$root/$1" apply "$file"
@@ -26,7 +26,7 @@ apply_once() {
 case "${1:-help}" in
   train)
     checkout uni-agent/verl verl-project/verl 2bc6ac46043e31855cea194236ff7548c91817c8
-    apply_once uni-agent/verl verl
+    apply_once uni-agent/verl penalty
     apply_once uni-agent/verl vision
     ;;
   office) checkout .deps/synthesis neuqrui/agent-data-synthesis 686a62c1587ae41f17e082c468cee1a034cda629 ;;

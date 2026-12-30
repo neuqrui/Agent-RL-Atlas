@@ -8,7 +8,7 @@
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#benchmarks">Agent 评测</a>　·　
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#algorithm">算法地图</a>　·　
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#practice-overview">四卡实战</a>　·　
-  <a href="harness-rl/">配套代码</a>
+  <a href="harness-rl/">训练代码</a> · <a href="rua_console/">机械臂控制台</a>
 </p>
 
 **Agent RL Atlas** 是一份中文指南，适合刚接触后训练或想转向 Agent RL 的开发者。我们拆解了 MiniMax-M4、MiMo-V2.6 等 **5 份技术报告**，梳理了 **5 类 Agent 评测** 和 **23 个后训练专题**，再用办公任务和机械臂操作两组实验，走完从数据合成、监督微调（SFT）到强化学习（RL）和评测的全过程。
@@ -71,6 +71,23 @@
 
 ## 05 · 代码与本地运行
 
+```text
+Agent-RL-Atlas/
+├── harness-rl/              Office 和 RUA 的训练入口
+│   ├── configs/             两组实验的默认参数
+│   ├── training/            共用配置、数据处理和任务执行器
+│   ├── uni-agent/           网关与轨迹采集源码
+│   ├── patches/verl/        安装时应用的 veRL 补丁
+│   └── tests/               无需 GPU 的训练流程测试
+├── rua_console/             可独立启动的机械臂控制台
+│   ├── static/              浏览器界面、麦克风和场景列表
+│   └── worker/              在仿真机上执行指令
+├── assets/rua/              演示视频、训练曲线和逐题评测数据
+└── index.html               学习笔记入口，搭配 script.js 和 styles.css
+```
+
+想追踪一次训练请求，可以从[两个任务的执行流程](harness-rl/training/)读起。想看我们改过的框架代码，可以直接读 [Uni-Agent 改动说明](harness-rl/uni-agent/CHANGES.md)和 [veRL 补丁说明](harness-rl/patches/verl/)。只想运行机械臂时，从[控制台部署](rua_console/)开始。
+
 [Harness RL 使用说明](harness-rl/) · [观看六段实验回放](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo)
 
 | 目录 | 内容 |
@@ -79,7 +96,7 @@
 | [RUA](harness-rl/training/rua/) | 采集 LIBERO 成功示范，准备 LIBERO-PRO 初态，运行多轮 GRPO |
 | [Uni-Agent 源码](harness-rl/uni-agent/uni_agent/) | [请求网关](harness-rl/uni-agent/uni_agent/gateway/) 与 [多轮采样](harness-rl/uni-agent/uni_agent/framework/) |
 | [公共训练入口](harness-rl/run.sh) | 共用 Uni-Agent 和 veRL，按任务加载环境与奖励 |
-| [全双工控制台](harness-rl/rua_console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
+| [全双工控制台](rua_console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
 
 ```bash
 cd harness-rl
@@ -87,9 +104,9 @@ bash run.sh office plan
 bash run.sh rua plan
 ```
 
-这两条命令只打印训练配置。运行机械臂需要在仿真机准备 LIBERO 和模型服务，详见[部署步骤](harness-rl/rua_console/README.md)。
+这两条命令只打印训练配置。运行机械臂需要在仿真机准备 LIBERO 和模型服务，详见[部署步骤](rua_console/README.md)。
 
-[![左右并排的 LIBERO 相机与模型轨迹](harness-rl/rua_console/preview.jpg)](harness-rl/rua_console/)
+[![左右并排的 LIBERO 相机与模型轨迹](rua_console/preview.jpg)](rua_console/)
 
 ---
 
