@@ -1,0 +1,66 @@
+[
+  {
+    "tag": "libero_object_t7_s43",
+    "suite": "libero_object",
+    "task": 7,
+    "seed": 43,
+    "name": "牛奶与篮子",
+    "category": "包装食品"
+  },
+  {
+    "tag": "libero_object_t0_s40",
+    "suite": "libero_object",
+    "task": 0,
+    "seed": 40,
+    "name": "汤罐与篮子",
+    "category": "包装食品"
+  },
+  {
+    "tag": "libero_goal_t8_s40",
+    "suite": "libero_goal",
+    "task": 8,
+    "seed": 40,
+    "name": "碗与盘子",
+    "category": "餐具"
+  },
+  {
+    "tag": "libero_goal_t0_s40",
+    "suite": "libero_goal",
+    "task": 0,
+    "seed": 40,
+    "name": "打开木柜中间抽屉",
+    "category": "收纳"
+  },
+  {
+    "tag": "libero_spatial_t1_s40",
+    "suite": "libero_spatial",
+    "task": 1,
+    "seed": 40,
+    "name": "瓷碗旁的黑碗",
+    "category": "餐具"
+  },
+  {
+    "tag": "libero_10_t2_s40",
+    "suite": "libero_10",
+    "task": 2,
+    "seed": 40,
+    "name": "咖啡壶与炉灶",
+    "category": "厨房"
+  },
+  {
+    "tag": "libero_10_t4_s40",
+    "suite": "libero_10",
+    "task": 4,
+    "seed": 40,
+    "name": "双色马克杯与餐盘",
+    "category": "餐具"
+  },
+  {
+    "tag": "libero_goal_t6_s41",
+    "suite": "libero_goal",
+    "task": 6,
+    "seed": 41,
+    "name": "奶酪与碗",
+    "category": "餐具"
+  }
+]

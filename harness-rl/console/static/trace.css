@@ -1,0 +1,439 @@
+.wrap {
+  max-width: 1720px;
+  padding-inline: 2.6vw;
+}
+main .grid {
+  grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-rows: auto;
+  gap: 16px;
+}
+#bench {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+#cameraTile > .camtop {
+  min-height: 44px;
+  padding: 8px 15px;
+}
+#screen:not(:fullscreen) {
+  width: 100%;
+  max-height: clamp(300px, 48vh, 685px);
+  aspect-ratio: 4/3;
+}
+#screen:not(:fullscreen) #swap {
+  width: 26%;
+  max-width: 23vh;
+}
+#cameraTile .strip {
+  padding: 10px 15px;
+}
+#cameraTile .readout {
+  font-size: 13px;
+}
+.sendPanel {
+  padding: 13px 16px;
+}
+.sendPanel textarea {
+  margin: 9px 0;
+  min-height: 48px;
+  height: 52px;
+  padding: 9px 12px;
+}
+.sendPanel .switch,
+.sendPanel .commands {
+  margin: 10px 0 0;
+}
+.sendPanel .bar {
+  margin-top: 8px;
+}
+#second .camtop {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+#second #task {
+  max-height: none;
+  margin: 0;
+}
+#taskLabel {
+  flex-shrink: 0;
+}
+#trace {
+  --bg2: #11161c;
+  --bd: #313a45;
+  position: sticky;
+  top: 10px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  height: calc(100dvh - 22px);
+  max-height: calc(100dvh - 22px);
+  background: #14191f;
+  isolation: isolate;
+}
+#trace.wide {
+  position: fixed;
+  inset: 3vh max(2vw, calc(50vw - 570px));
+  height: 94dvh;
+  z-index: 20;
+  box-shadow: 0 0 0 110vw #05080ddd;
+}
+body:has(#trace.wide) {
+  overflow: hidden;
+}
+.trHeader,
+.trBar,
+.trLine,
+#trNav,
+.trTabs,
+.trHead {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+}
+.trHeader,
+.trBar {
+  padding: 13px 16px 9px;
+  background: var(--panel);
+  flex-wrap: wrap;
+}
+.trHeader strong {
+  font-size: 16px;
+}
+#trNum,
+.trStatus {
+  font: 12px var(--mono);
+  color: var(--mint);
+}
+#trRun {
+  margin-left: auto;
+  max-width: 58%;
+  font-size: 12px;
+  padding: 6px 9px;
+  background: #11171e;
+}
+#trace button,
+#trPhoto button {
+  font-size: 12px;
+  color: #c0cddd;
+  padding: 5px 9px;
+  background: none;
+  border: 1px solid var(--bd);
+  border-radius: 6px;
+}
+#trace button:hover {
+  color: white;
+  background: #26313d;
+}
+#trace #trExpand {
+  padding: 5px;
+}
+.trBar {
+  padding-block: 3px 12px;
+  font-size: 12px;
+}
+.trBar label {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  color: #bcc6d2;
+  cursor: pointer;
+  gap: 4px;
+}
+.trBar input {
+  accent-color: var(--mint);
+}
+.trTabs {
+  background: #0d1217;
+  border-radius: 8px;
+  padding: 3px;
+  gap: 2px;
+}
+#trace .trTabs button {
+  border: none;
+  padding: 6px 11px;
+}
+#trace .trTabs [aria-pressed='true'] {
+  background: #253e39;
+  color: var(--mint);
+  box-shadow: 0 1px 3px #0004;
+}
+#trNav {
+  overflow: auto;
+  padding: 9px 14px;
+  gap: 5px;
+  flex-shrink: 0;
+  border-block: 1px solid var(--bd);
+  scrollbar-width: thin;
+}
+#trNav:empty,
+#trNav[hidden] {
+  display: none;
+}
+#trNav button {
+  min-width: 30px;
+  font: 12px var(--mono);
+  padding: 5px 7px;
+}
+#trNav .interrupted,
+.trWarn {
+  color: #ffc384;
+  border-color: #725536;
+}
+#trNav button.current {
+  background: var(--mint);
+  border-color: var(--mint);
+  color: #0b3329;
+}
+#trBody {
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: #495563 transparent;
+  padding: 12px;
+  min-height: 0;
+  overflow-anchor: none;
+  flex: 1;
+  overscroll-behavior: contain;
+}
+.trCard {
+  border: 1px solid var(--bd);
+  background: #1b2129;
+  border-radius: 10px;
+  padding: 14px;
+  overflow-wrap: anywhere;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.trCard + .trCard {
+  margin-top: 12px;
+}
+.trCard.current {
+  border-color: #437a71;
+}
+.trHead {
+  font-size: 13px;
+  flex-wrap: wrap;
+  gap: 6px 9px;
+}
+.trHead b {
+  font-family: var(--mono);
+  font-size: 15px;
+}
+.trHead span {
+  font-size: 12px;
+  color: #acb8c8;
+}
+.trHead .trWarn {
+  color: #ffbe79;
+}
+.trTitle {
+  color: var(--mint);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+}
+.trCard p,
+.trText {
+  white-space: pre-wrap;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.trNote {
+  color: #b0bece;
+  font-size: 12px;
+}
+.trWarnBox {
+  padding: 8px 12px;
+  margin: 10px 0;
+  color: #ffd399;
+  border-left: 3px solid #db9c54;
+  background: #3d3021;
+  border-radius: 3px;
+  white-space: pre-wrap;
+}
+#trace pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 0;
+  font: 13px/1.65 var(--mono);
+  tab-size: 4;
+  color: #e2ebf6;
+}
+.trCode {
+  background: #0e131a;
+  border: 1px solid #2a3541;
+  border-radius: 8px;
+  margin: 10px 0 5px;
+}
+.trCode pre {
+  padding: 11px 13px;
+}
+.trLine {
+  padding: 6px 12px;
+  border-bottom: 1px solid #28303b;
+  color: #9cc6fe;
+  font: 12px var(--mono);
+}
+#trace .trLine button {
+  margin-left: auto;
+  padding: 1px 4px;
+  color: #9eb1c5;
+  border: none;
+}
+.trComment {
+  color: #8bb4a6;
+}
+.trString {
+  color: #ffc588;
+}
+.trFn {
+  color: #9bc6ff;
+}
+.trCard details {
+  border-top: 1px solid var(--bd);
+  margin-top: 9px;
+  padding-top: 7px;
+}
+.trCard summary {
+  cursor: pointer;
+  color: #a4c3ec;
+  font-size: 13px;
+}
+.trCard summary:hover {
+  color: white;
+}
+.trImages {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+  margin: 10px 0 2px;
+}
+#trace .trImg {
+  display: block;
+  max-width: 100%;
+  width: clamp(120px, 31%, 220px);
+  background: #11161c;
+  overflow: hidden;
+  padding: 0;
+  color: #bbc6d5;
+  text-align: left;
+}
+.trImg img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4/3;
+  object-fit: contain;
+  background: #101317;
+}
+.trImg span {
+  display: block;
+  font: 11px/2 var(--mono);
+  padding: 0 8px;
+}
+#trPhoto {
+  max-width: 94vw;
+  padding: 12px;
+  background: #10151c;
+  border: 1px solid #526679;
+  border-radius: 14px;
+}
+#trPhoto::backdrop {
+  background: #030608dc;
+}
+#trPhoto img {
+  display: block;
+  max-height: 78vh;
+  max-width: 87vw;
+  margin-top: 8px;
+  width: 940px;
+  object-fit: contain;
+}
+#trPhoto button {
+  display: flex;
+  margin-left: auto;
+}
+@media (min-width: 811px) {
+  #trace:not(.wide) {
+    height: calc(100dvh - 20px - var(--trOffset, 208px));
+  }
+}
+@media (max-width: 1000px) {
+  main .grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .trBar,
+  .trHeader {
+    padding-inline: 10px;
+  }
+  .trCard {
+    padding: 11px;
+  }
+  #trBody {
+    padding: 8px;
+  }
+  #trace .trTabs button {
+    padding: 5px 7px;
+  }
+  .trBar {
+    gap: 5px;
+  }
+}
+@media (max-width: 810px) {
+  main .grid {
+    display: flex;
+    flex-direction: column;
+  }
+  #bench {
+    display: contents;
+  }
+  #bench > *,
+  #trace {
+    width: 100%;
+    min-width: 0;
+  }
+  #cameraTile {
+    order: -4;
+  }
+  .sendPanel {
+    order: -3;
+  }
+  #trace {
+    position: relative;
+    top: 0;
+    height: 78dvh;
+    order: -2;
+  }
+  #trace.wide {
+    width: auto;
+  }
+  #trRun {
+    max-width: 52%;
+  }
+  #screen:not(:fullscreen) {
+    max-height: 58vh;
+  }
+  .sendPanel {
+    padding: 12px;
+  }
+  #cameraTile .strip {
+    padding: 10px;
+    gap: 6px;
+  }
+  #trNum {
+    font-size: 11px;
+  }
+}
+.trCard details.trRaw {
+  border: none;
+  margin: 0;
+  padding: 0;
+}
+.trRaw summary {
+  display: none;
+}
+#trace .trCard .push {
+  margin-left: auto;
+}

@@ -1,0 +1,21 @@
+args+=(
+    +trainer.v1.pad_actor_batch_to_dp=True
+    actor_rollout_ref.rollout.multi_turn.format=qwen3_coder
+    trainer.max_actor_ckpt_to_keep=10
+    actor_rollout_ref.actor.loss_agg_mode=token-mean
+    "++actor_rollout_ref.rollout.custom.agent_framework.log_dir=$run_dir/gateway"
+    ++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_fqn=training.office.runner.run_mcp_episode
+    ++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.dispatch_mode=ray_task
+    ++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.trajectory_selection.custom_select_function.path=pkg://training.office.runner
+    ++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.trajectory_selection.custom_select_function.name=select_opencode_work_trajectory
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.max_concurrent_sessions=${ROLLOUT_CONCURRENCY:-$((gpus * 4))}"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.task_root=$task_root"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.pipeline=$pipeline"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.rollout_dir=$run_dir/rollouts"
+    ++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.model_name=qwen35-4b-sft449
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.timeout=${EPISODE_TIMEOUT:-1800}"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.context=$context"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.turn_tokens=$turn_limit"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.rubric_judge_url=${RUBRIC_JUDGE_URL:-}"
+    "++actor_rollout_ref.rollout.custom.agent_framework.agent_runners.mcp.runner_kwargs.rubric_judge_model=${RUBRIC_JUDGE_MODEL:-Qwen3.8-27B}"
+)

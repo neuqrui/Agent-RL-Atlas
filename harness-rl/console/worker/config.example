@@ -1,0 +1,13 @@
+# Copy to config.local on the simulation host. Use a local OpenAI-compatible endpoint.
+export RUA_URL=http://127.0.0.1:8000/v1
+export RUA_MODEL=rua-4b-rl
+# Optional display label for serving aliases.
+# export RUA_LABEL="4B RL · Step 35"
+export RUA_LOCATOR=depth
+# A separate visual model is optional in depth mode.
+# export LOCATOR_URL=http://127.0.0.1:8001/v1
+# export LOCATOR_MODEL=rua-4b-sft
+# For RUA_LOCATOR=sam3, start the segmentation service first.
+# export SAM3_ENDPOINT=127.0.0.1:8455
+# export LIBERO_ENV="$PWD/.deps/coder/.envs/libero"
+# export DUPLEX_ROOT="$PWD/.deps/duplex"

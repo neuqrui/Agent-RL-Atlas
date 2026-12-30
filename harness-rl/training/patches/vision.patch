@@ -1,0 +1,63 @@
+--- a/verl/utils/activation_offload.py
++++ b/verl/utils/activation_offload.py
+@@ -535,6 +535,13 @@
+                     layers.append(child)
+
+     get_layers(model)
++    # Frozen visual blocks never execute the autograd commit hook
++    # in backward. Exclude them before constructing the shared layer window.
++    wrapped = len(layers)
++    layers = [block for block in layers if any(p.requires_grad for p in block.parameters())]
++    if not layers:
++        raise RuntimeError(f"No trainable offload groups: {wrapped} / {len(layers)}")
++    print(f"SC activation offload: {len(layers)} trainable blocks, skipped {wrapped-len(layers)} frozen", flush=True)
+     if len(layers) < 3:
+         logger.warning(f"Find only {len(layers)} fsdp layers, not necessary to enable async activation offloading")
+         return
+--- a/verl/workers/config/actor.py
++++ b/verl/workers/config/actor.py
+@@ -320,6 +320,7 @@
+         # EngineConfig.strategy defaults to None, so without this, engine_workers.py always
+         # falls back to FSDP1 even when actor.strategy="fsdp2".
+         object.__setattr__(self.engine, "strategy", self.strategy)
++        object.__setattr__(self.engine, "freeze_vision_tower", self.freeze_vision_tower)
+
+         # backward compatibility
+         if self.ulysses_sequence_parallel_size > 1:
+--- a/verl/workers/config/engine.py
++++ b/verl/workers/config/engine.py
+@@ -272,6 +272,7 @@
+     _mutable_fields = EngineConfig._mutable_fields | {"ulysses_sequence_parallel_size"}
+
+     # fsdp specific flags
++    freeze_vision_tower: bool = False
+     wrap_policy: dict[str, Any] = field(default_factory=dict)
+     offload_policy: bool = False
+     reshard_after_forward: bool = True
+--- a/verl/workers/engine/fsdp/transformer_impl.py
++++ b/verl/workers/engine/fsdp/transformer_impl.py
+@@ -614,7 +614,24 @@
+
+         # Wrap model with FSDP for distributed training (sharding, mixed precision, etc.)
+         log_gpu_memory_usage("Before FSDP", logger=None)
++        freeze_visual = getattr(self.engine_config, "freeze_vision_tower", False) and not self.engine_config.forward_only
++        if freeze_visual:
++            if self.engine_config.strategy != "fsdp2":
++                raise RuntimeError("This Qwen3.5 vision freeze patch requires fsdp2")
++            visual = module.get_submodule("model.visual")
++            frozen_count = sum(p.numel() for p in visual.parameters())
++            if not frozen_count:
++                raise RuntimeError("No visual parameters found")
++            visual.requires_grad_(False)
+         module = self._build_fsdp_module(module)
++        if freeze_visual:
++            frozen = list(module.get_submodule("model.visual").parameters())
++            if sum(p.numel() for p in frozen) != frozen_count or any(p.requires_grad for p in frozen):
++                raise RuntimeError("FSDP2 changed the frozen visual parameters")
++            if not any(p.requires_grad for p in module.parameters()):
++                raise RuntimeError("No trainable parameters remain")
++            if self.rank == 0:
++                print(f"Verified frozen model.visual including merger: {frozen_count} parameters", flush=True)
+         log_gpu_memory_usage("After FSDP", logger=None)
+
+         if not self.engine_config.forward_only:

@@ -1,0 +1,89 @@
+--- a/uni_agent/framework/framework.py
++++ b/uni_agent/framework/framework.py
+@@ -173,6 +173,7 @@
+     "input_ids",
+     "attention_mask",
+     "position_ids",
++    "rollout_topk_ids", "rollout_topk_log_probs",
+     "rollout_log_probs",
+     "routed_experts",
+     "rm_scores",
+@@ -224,7 +225,7 @@
+         values = [field[key] for field in fields]
+         if not all(isinstance(value, torch.Tensor) for value in values):
+             continue
+-        if key == "routed_experts":
++        if key in ("routed_experts","rollout_topk_ids","rollout_topk_log_probs"):
+             ragged_idx = 1  # [seq, layers, topk]: ragged on the sequence dim
+         elif key == "position_ids" and values[0].dim() == 2:
+             ragged_idx = 2
+@@ -506,6 +507,10 @@
+             "repetition_penalty": 1.0,
+             "logprobs": config.calculate_log_probs,
+         }
++        if partition_id == "train" and int(config.get("topk_log_probs") or 0) > 0:
++            sampling_params["topk_log_probs"]=int(config.topk_log_probs)
++            if config.topk_log_probs!=32 or config.top_k!=-1 or config.top_p!=1.0 or not config.calculate_log_probs:
++                raise ValueError("SC requires processed head from untruncated distribution")
+         if partition_id == "val":
+             sampling_params.update(
+                 temperature=config.val_kwargs.temperature,
+@@ -1363,6 +1368,13 @@
+         }
+         if trajectory.response_logprobs is not None:
+             field["rollout_log_probs"] = torch.tensor(trajectory.response_logprobs, dtype=torch.float32)
++        chunks=trajectory.extra_fields.pop("_sc_chunks",None)
++        if chunks:
++            from training.rua.sc_heads import materialize
++            field["rollout_topk_ids"],field["rollout_topk_log_probs"]=materialize(trajectory,chunks,32)
++            if not getattr(self,"_sc_ok",False):
++                print("SC gateway head alignment OK",field["rollout_topk_ids"].shape,__file__,flush=True)
++                self._sc_ok=True
+         if trajectory.routed_experts is not None:
+             aligned_experts = _align_routed_experts(trajectory.routed_experts, input_ids.size(0))
+             if aligned_experts is not None:
+--- a/uni_agent/gateway/session/session.py
++++ b/uni_agent/gateway/session/session.py
+@@ -72,6 +72,7 @@
+     prompt_ids: list[int]
+     response_ids: list[int] = field(default_factory=list)
+     response_mask: list[int] = field(default_factory=list)
++    sc_chunks: list = field(default_factory=list)
+     response_logprobs: list[float] = field(default_factory=list)
+     routed_experts: Any | None = None
+     generation_versions: list[tuple[int | None, int | None]] = field(default_factory=list)
+@@ -403,6 +404,9 @@
+             encoded.buffer.response_ids = list(merged_token_ids[prompt_length:])
+             encoded.buffer.response_mask = list(response_mask)
+             encoded.buffer.response_logprobs = list(response_logprobs or [])
++            if encoded.sampling_params.get("topk_log_probs",0):
++                from training.rua.sc_heads import append_turn
++                append_turn(encoded.buffer,output,encoded.sampling_params["topk_log_probs"])
+             encoded.buffer.generation_versions.append(
+                 (
+                     output.extra_fields.get("min_global_steps"),
+@@ -611,6 +615,7 @@
+                 rollback_response_len = last_assistant_start.response_ids_len
+                 del buffer.response_ids[rollback_response_len:]
+                 del buffer.response_mask[rollback_response_len:]
++                buffer.sc_chunks = [x for x in buffer.sc_chunks if x[0]+len(x[1])<=rollback_response_len]
+                 del buffer.response_logprobs[rollback_response_len:]
+
+                 assistant_prefix = self._codec.turn_separator + self._codec.generation_prompt
+@@ -856,6 +861,7 @@
+             prompt_ids=list(buffer.prompt_ids),
+             response_ids=list(buffer.response_ids),
+             response_mask=list(buffer.response_mask),
++            sc_chunks=list(buffer.sc_chunks),
+             response_logprobs=list(buffer.response_logprobs),
+             routed_experts=buffer.routed_experts,
+             generation_versions=list(buffer.generation_versions),
+@@ -1024,6 +1030,8 @@
+         # version so the framework falls back instead of tagging None.
+         marks = [mark for mark in chain.buffer.generation_versions if mark[0] is not None]
+         trajectory_extra_fields: dict[str, Any] = {}
++        if chain.buffer.sc_chunks:
++            trajectory_extra_fields["_sc_chunks"]=chain.buffer.sc_chunks
+         if chain.agent_context is not None:
+             trajectory_extra_fields["agent_context"] = chain.agent_context.copy()
+         if marks:

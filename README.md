@@ -8,7 +8,7 @@
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#benchmarks">Agent 评测</a>　·　
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#algorithm">算法地图</a>　·　
   <a href="https://neuqrui.github.io/Agent-RL-Atlas/#practice-overview">四卡实战</a>　·　
-  <a href="https://github.com/neuqrui/agent-data-synthesis/tree/main/general-work">配套代码</a>
+  <a href="harness-rl/">配套代码</a>
 </p>
 
 **Agent RL Atlas** 是一份中文指南，适合刚接触后训练或想转向 Agent RL 的开发者。我们拆解了 MiniMax-M4、MiMo-V2.6 等 **5 份技术报告**，梳理了 **5 类 Agent 评测** 和 **23 个后训练专题**，再用办公任务和机械臂操作两组实验，走完从数据合成、监督微调（SFT）到强化学习（RL）和评测的全过程。
@@ -63,11 +63,32 @@
 3. **[在线 GRPO](https://neuqrui.github.io/Agent-RL-Atlas/#practice-rl)**　在 398 个任务环境中，每题从相同初态独立尝试 8 次。根据文件和业务状态[计算奖励](https://github.com/neuqrui/agent-data-synthesis/blob/main/general-work/examples/office_grpo/rubric_judge.py)，再对完成质量相近的解法比较[生成长度和交互轮数](https://github.com/neuqrui/agent-data-synthesis/blob/main/general-work/examples/office_grpo/length_turn_penalty.py)。
 4. **[评测与复盘](https://neuqrui.github.io/Agent-RL-Atlas/#rl-eval)**　用相同的 [ToolSpace 评测流程](https://github.com/neuqrui/agent-data-synthesis/tree/main/general-work/eval)跑完 133 道 OfficeQA Pro 题，未交答案计零分。再按题号对齐结果，检查哪些题从做错变成了做对。
 
-[数据合成](https://github.com/neuqrui/agent-data-synthesis) · [训练与评测代码](https://github.com/neuqrui/agent-data-synthesis/tree/main/general-work) · [Uni-Agent 与 Harness RL](https://neuqrui.github.io/Agent-RL-Atlas/#uni) · [异步训练](https://neuqrui.github.io/Agent-RL-Atlas/#async) · [训练曲线](https://neuqrui.github.io/Agent-RL-Atlas/#rl-curves)
+[数据合成](https://github.com/neuqrui/agent-data-synthesis) · [办公训练代码](harness-rl/training/office/) · [评测代码](https://github.com/neuqrui/agent-data-synthesis/tree/main/general-work/eval) · [Uni-Agent 与 Harness RL](https://neuqrui.github.io/Agent-RL-Atlas/#uni) · [异步训练](https://neuqrui.github.io/Agent-RL-Atlas/#async) · [训练曲线](https://neuqrui.github.io/Agent-RL-Atlas/#rl-curves)
 
 ### RUA · 机械臂操作
 
 从[抓取一只碗的六轮操作](https://neuqrui.github.io/Agent-RL-Atlas/#rua-overview)开始，看模型如何根据观察结果编写 Python 控制机械臂。沿着 [SFT 示范](https://neuqrui.github.io/Agent-RL-Atlas/#rua-sft)和 [GRPO 训练](https://neuqrui.github.io/Agent-RL-Atlas/#rua-rl)读下去，或直接[观看操作回放](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo)。
+
+## 05 · 代码与本地运行
+
+[Harness RL 使用说明](harness-rl/) · [观看六段实验回放](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo)
+
+| 目录 | 内容 |
+| --- | --- |
+| [Office / MCP](harness-rl/training/office/) | 核对 449 条示范与 398 个训练任务，运行 OpenCode 并验证交付物 |
+| [RUA](harness-rl/training/rua/) | 采集 LIBERO 成功示范，准备 LIBERO-PRO 初态，运行多轮 GRPO |
+| [公共训练入口](harness-rl/run.sh) | 共用 Uni-Agent 和 veRL，按任务加载环境与奖励 |
+| [全双工控制台](harness-rl/console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
+
+```bash
+cd harness-rl
+bash run.sh office plan
+bash run.sh rua plan
+```
+
+这两条命令只打印训练配置。运行机械臂需要在仿真机准备 LIBERO 和模型服务，详见[部署步骤](harness-rl/console/README.md)。
+
+[![左右并排的 LIBERO 相机与模型轨迹](harness-rl/console/preview.jpg)](harness-rl/console/)
 
 ---
 

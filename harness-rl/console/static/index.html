@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" href="data:," />
+    <title>PyRUA · 全双工控制台</title>
+    <link href="/style.css" rel="stylesheet" />
+    <link href="/trace.css" rel="stylesheet" />
+  </head>
+  <body>
+    <svg style="display: none" xmlns="http://www.w3.org/2000/svg">
+      <symbol id="arm" viewBox="0 0 32 32">
+        <path
+          d="M3 28h19M7 27l3-11m5-3 7-7m-11 5 7-7m6 4 4 5m-6-2 3 4m-3 1 3-1 3 1-1 4m-5-4-1 3m-7-2 3 10"
+        />
+        <circle cx="12" cy="14" r="3.6" />
+        <circle cx="21" cy="6" r="3" />
+      </symbol>
+      <symbol id="camera" viewBox="0 0 24 24">
+        <rect x="2" y="5" width="14" height="14" rx="3" />
+        <path d="m16 10 6-3v10l-6-3" />
+      </symbol>
+      <symbol id="talk" viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="13" rx="3" />
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3" />
+      </symbol>
+      <symbol id="send" viewBox="0 0 24 24"><path d="M4 12h15m-6-6 6 6-6 6" /></symbol>
+      <symbol id="reset" viewBox="0 0 24 24"><path d="M3 4v6h6m-6 0a9 9 0 1 1 1 7" /></symbol>
+      <symbol id="expand" viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6m-6 0H3v-6" /></symbol>
+    </svg>
+    <header>
+      <div class="wrap">
+        <div class="logo">
+          <svg><use href="#arm" /></svg>PyRUA
+        </div>
+        <div class="sub">全双工控制台</div>
+        <div id="route"><b id="model"></b><span id="locator"></span></div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="tools">
+        <label for="scene">场景</label>
+        <select id="scene" aria-label="当前场景"></select>
+        <button id="browse">
+          <svg viewBox="0 0 20 20" aria-hidden="true">
+            <rect x="2" y="2" width="6" height="6" rx="1" />
+            <rect x="12" y="2" width="6" height="6" rx="1" />
+            <rect x="2" y="12" width="6" height="6" rx="1" />
+            <rect x="12" y="12" width="6" height="6" rx="1" /></svg
+          >场景库
+        </button>
+        <dialog id="gallery" aria-labelledby="galleryLabel">
+          <div id="galleryTop">
+            <div class="title">
+              <strong id="galleryLabel">选择初始场景</strong
+              ><button class="push slim" id="dismiss">关闭</button>
+            </div>
+            <p>缩略图来自仿真相机。选择新场景会重置桌面，当前场景可继续使用。</p>
+            <div id="filters"></div>
+          </div>
+          <div id="tiles"></div>
+        </dialog>
+        <button id="resetScene">
+          <svg><use href="#reset" /></svg>重置场景</button
+        ><span class="mono" id="suite"></span><span id="session"></span>
+        <div class="push state" id="phase" aria-live="polite"></div>
+      </div>
+      <section id="timing" class="tile">
+        <div class="meters">
+          <div title="本机控制服务收到任务，到接收服务器最终结果">
+            <small>本机总耗时</small><b id="total">—</b>
+          </div>
+          <div title="仿真端的策略时间减去策略内暂停区间，包含同步预览">
+            <small>策略耗时 · 扣暂停</small><b id="net" class="ok">—</b>
+          </div>
+          <div title="从本机接单到任务下发"><small>本机下发</small><b id="warming">—</b></div>
+          <div title="暂停信号生效至恢复或改令"><small>暂停累计</small><b id="held">—</b></div>
+          <div title="同一控制管道上的小消息往返，已扣除服务器处理时间">
+            <small id="sshLabel">通信往返</small><b id="rtt">—</b>
+          </div>
+          <div title="仿真端发出预览到本机接收，不含浏览器轮询与解码">
+            <small id="frameLabel">画面传输 · 估计</small><b id="lag">—</b>
+          </div>
+          <button id="expandTime" class="slim" aria-expanded="false" aria-controls="timingDetails">
+            计时详情 ﹀
+          </button>
+        </div>
+        <div
+          id="timeWarning"
+          role="status"
+          hidden
+          style="color: #ffcb78; font-size: 13px; margin: 8px 0"
+        ></div>
+        <div id="timingDetails" hidden>
+          <div class="tRow">
+            <strong>本次耗时拆分</strong><small id="timingPhase"></small
+            ><a class="push" download="RUA-timings.csv" href="/timings.csv">导出全部 CSV ↓</a>
+          </div>
+          <div class="parts" id="parts"></div>
+          <div class="timekey" id="timekey"></div>
+          <div class="tgrid">
+            <div>策略耗时原始计时<b id="policy">—</b></div>
+            <div>仿真端准备和收尾<b id="setup">—</b></div>
+            <div>指令发出与结果返回 · 估计<b id="edge">—</b></div>
+            <div>下发到首个动作帧<b id="firstMotion">—</b></div>
+            <div>同步预览渲染与编码<b id="preview">—</b></div>
+            <div>预览写入管道<b id="write">—</b></div>
+            <div>通信往返 P50 / P95<b id="rttstats">—</b></div>
+            <div>画面传输 P50 / P95<b id="lagstats">—</b></div>
+            <div>最近指令确认<b id="cmdtime">—</b></div>
+            <div>画面消息量<b id="vol">—</b></div>
+            <div>本机休眠 · 可与执行重叠<b id="asleep">—</b></div>
+            <div>仿真端收到指令至返回结果<b id="remoteTime">—</b></div>
+          </div>
+          <p class="explain">
+            本机总耗时从本地服务接单算到收到结果，包含本机下发、策略耗时、准备收尾和首尾通信。策略含仿真与预览。暂停、渲染和管道写入是其中的分项，不能重复相加。语音采集、转写、场景加载和浏览器刷新不在总耗时内。
+          </p>
+          <p class="explain">
+            通信管道每秒探测一次。画面单程按最低往返样本对齐两端时钟，首尾通信按两端时长差估计，含进程调度。传输可与执行重叠，不能直接从策略时间中扣除。<span
+              id="samples"
+            ></span>
+          </p>
+          <div class="tRow"><strong>最近 6 轮</strong><small>重置场景后保留</small></div>
+          <div style="overflow-x: auto">
+            <table>
+              <thead>
+                <tr>
+                  <th>时间</th>
+                  <th>场景</th>
+                  <th>结果</th>
+                  <th>总耗时</th>
+                  <th>策略扣暂停</th>
+                  <th>本机下发</th>
+                  <th>首尾通信</th>
+                  <th>SSH 中位</th>
+                  <th>画面中位</th>
+                </tr>
+              </thead>
+              <tbody id="prev"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+      <div class="grid">
+        <div id="bench">
+          <div class="tile" id="cameraTile">
+            <div class="camtop">
+              <svg><use href="#camera" /></svg><span id="mainCam">主相机</span
+              ><small class="push" id="sensor">CAM_HEAD</small
+              ><button class="slim" id="pipToggle" aria-pressed="true">隐藏小窗</button>
+              <select id="quality" aria-label="预览清晰度" title="场景就绪时可以切换，模型视觉输入不变">
+                <option value="1280">高清 1280</option>
+                <option value="960">均衡 960</option>
+                <option value="640">流畅 640</option>
+              </select>
+            </div>
+            <div class="feed" id="screen">
+              <div class="idle" id="idle">正在连接仿真环境…</div>
+              <img id="big" alt="当前仿真视角" />
+              <div class="caption"><i class="dot" id="signal"></i><span id="frame">LIBERO</span></div>
+              <div class="feed cam2" id="swap" title="点击切换主视角" tabindex="0" role="button">
+                <img id="small" alt="第二视角" /><span class="caption" id="other">腕部相机 ⇄</span>
+              </div>
+              <div id="onAir" hidden></div>
+              <button id="full" title="全屏" aria-label="全屏">
+                <svg><use href="#expand" /></svg>
+              </button>
+            </div>
+            <div class="strip">
+              <div>
+                <small>末端位置 · m</small>
+                <div id="pos" class="readout">—</div>
+              </div>
+              <i class="sep"></i>
+              <div>
+                <small>夹爪开度</small>
+                <div class="readout" id="grip">—</div>
+              </div>
+              <i class="sep"></i>
+              <div>
+                <small>控制步</small>
+                <div class="readout" id="step">—</div>
+              </div>
+              <div>
+                <small>规划轮次</small>
+                <div class="readout" id="turn">—</div>
+              </div>
+            </div>
+          </div>
+          <div class="tile panel sendPanel">
+            <div class="title">
+              <h2>任务指令</h2>
+              <button class="link" id="chatJump">看对话 ↓</button
+              ><button id="fill" class="link push">填入示例</button>
+            </div>
+            <div id="continuity" hidden>连续控制 · 动作结束后保留现场，可接着下令</div>
+            <textarea
+              id="text"
+              rows="2"
+              maxlength="350"
+              placeholder="输入你想做的动作，执行中也可改令。"
+              aria-label="任务指令"
+            ></textarea>
+            <div class="bar">
+              <button class="talk" id="mic" aria-pressed="false">
+                <svg><use href="#talk" /></svg><span id="micText">开启实时语音</span></button
+              ><button class="primary" id="submit">
+                <span id="action">执行任务</span><svg><use href="#send" /></svg>
+              </button>
+            </div>
+            <div class="commands">
+              <button data-text="Open the gripper here.">张开夹爪</button
+              ><button data-text="Close the gripper here.">闭合夹爪</button
+              ><button data-text="Lift the gripper straight up by 5 cm without changing its opening.">
+                抬高 5 cm</button
+              ><button data-text="Return the arm to its home pose.">回初始姿态</button>
+            </div>
+            <div class="switch" style="flex-wrap: wrap">
+              <label for="lang">语音语言</label
+              ><select id="lang">
+                <option value="zh">中文 · 普通话</option>
+                <option value="en">English</option></select
+              ><label><input type="checkbox" id="auto" /> 自动执行和改令</label>
+            </div>
+            <p id="transcript" class="footnote" aria-live="polite">默认仅转写。音频在本机处理。</p>
+            <div class="line"></div>
+            <div class="bar">
+              <button id="pause" class="pause">Ⅱ　暂停</button
+              ><button id="end" class="stop">■　停止当前指令</button>
+            </div>
+            <div class="msg" id="result"></div>
+          </div>
+          <div class="tile" id="second">
+            <div class="camtop">
+              <small id="taskLabel">场景目标</small>
+              <div id="task">正在加载…</div>
+            </div>
+          </div>
+          <section class="tile" id="conversation">
+            <div class="title">
+              <h2>对话记录</h2>
+              <small id="turnsInfo">当前场景</small
+              ><button id="chatLatest" class="push link">回到最新 ↓</button>
+            </div>
+            <div id="chatRows" role="log" aria-live="polite"></div>
+            <div id="voiceDraft"></div>
+          </section>
+          <div class="tile panel">
+            <div class="title">
+              <h2>执行记录</h2>
+              <small class="push mono" id="elapsed"></small>
+            </div>
+            <div class="log" id="log" role="log"></div>
+          </div>
+        </div>
+        <aside id="trace" class="tile" aria-label="模型轨迹">
+          <div class="trHeader">
+            <strong>模型轨迹</strong><span id="trNum"></span>
+            <select id="trRun" aria-label="选择历史任务"></select>
+            <button id="trExpand" title="展开轨迹" aria-label="展开轨迹" aria-pressed="false">
+              <svg><use href="#expand" /></svg>
+            </button>
+          </div>
+          <div class="trBar">
+            <div class="trTabs">
+              <button id="trRoll" aria-pressed="true">逐轮输出</button
+              ><button id="trPrompt" aria-pressed="false">初始 Prompt</button>
+            </div>
+            <label><input type="checkbox" id="trFollow" checked /> 跟随最新</label
+            ><button id="trLast">末轮 ↓</button>
+          </div>
+          <div id="trNav" aria-label="跳转轮次"></div>
+          <div id="trBody" tabindex="0">
+            <div id="trList"></div>
+            <div id="trIntro" hidden></div>
+          </div>
+        </aside>
+        <dialog id="trPhoto"><button id="trClose">关闭 ×</button><img alt="原始观测" /></dialog>
+      </div>
+      <footer><span>LIBERO · MuJoCo</span><span>仅限仿真 · 语音在本机转写</span></footer>
+    </main>
+    <div class="toast" role="alert" id="toast"></div>
+    <script src="/app.js"></script>
+    <script src="/timing.js"></script>
+    <script src="/trace.js"></script>
+  </body>
+</html>
