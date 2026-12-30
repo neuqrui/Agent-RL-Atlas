@@ -67,7 +67,7 @@
 
 ### RUA · 机械臂操作
 
-从[抓取一只碗的六轮操作](https://neuqrui.github.io/Agent-RL-Atlas/#rua-overview)开始，看模型如何根据观察结果编写 Python 控制机械臂。沿着 [SFT 示范](https://neuqrui.github.io/Agent-RL-Atlas/#rua-sft)和 [GRPO 训练](https://neuqrui.github.io/Agent-RL-Atlas/#rua-rl)读下去，或直接[观看操作回放](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo)。
+在[实验概览](https://neuqrui.github.io/Agent-RL-Atlas/#rua-overview)中比较 VLA, WAM 与 RUA, 再看我们如何[采集教师示范](https://neuqrui.github.io/Agent-RL-Atlas/#rua-synthesis), 训练 4B 模型[编写 Python](https://neuqrui.github.io/Agent-RL-Atlas/#rua-sft), 用[模拟器奖励做在线 RL](https://neuqrui.github.io/Agent-RL-Atlas/#rua-rl), 最后[逐题比较两个检查点](https://neuqrui.github.io/Agent-RL-Atlas/#rua-eval).
 
 ## 05 · 代码与本地运行
 
