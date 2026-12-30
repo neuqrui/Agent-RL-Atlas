@@ -1,6 +1,6 @@
 # RUA · 从教师示范到在线 GRPO
 
-[环境与参数](../../README.md#rua) · [数据和实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-sft) · [全双工控制台](../../console/)
+[环境与参数](../../README.md#rua) · [数据和实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-sft) · [全双工控制台](../../rua_console/)
 
 从 Atlas 根目录进入 `harness-rl/`。下列命令只检查参数。
 

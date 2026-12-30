@@ -7,7 +7,7 @@ usage(){ echo "Usage: bash run.sh {office|rua} {prepare|demos|sft|plan|config|rl
 [[ $# -ge 2 ]] || usage
 domain=$1; stage=$2; shift 2
 case "$domain" in office|rua) ;; *) usage ;; esac
-ua="$root/.deps/uni-agent"
+ua="$root/uni-agent"
 export PYTHONPATH="$root:$ua:$ua/verl${PYTHONPATH:+:$PYTHONPATH}"
 py="${PYTHON:-python3}"
 work="${WORK_DATA:-$root/data/$domain}"

@@ -77,8 +77,9 @@
 | --- | --- |
 | [Office / MCP](harness-rl/training/office/) | 核对 449 条示范与 398 个训练任务，运行 OpenCode 并验证交付物 |
 | [RUA](harness-rl/training/rua/) | 采集 LIBERO 成功示范，准备 LIBERO-PRO 初态，运行多轮 GRPO |
+| [Uni-Agent 源码](harness-rl/uni-agent/uni_agent/) | [请求网关](harness-rl/uni-agent/uni_agent/gateway/) 与 [多轮采样](harness-rl/uni-agent/uni_agent/framework/) |
 | [公共训练入口](harness-rl/run.sh) | 共用 Uni-Agent 和 veRL，按任务加载环境与奖励 |
-| [全双工控制台](harness-rl/console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
+| [全双工控制台](harness-rl/rua_console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
 
 ```bash
 cd harness-rl
@@ -86,9 +87,9 @@ bash run.sh office plan
 bash run.sh rua plan
 ```
 
-这两条命令只打印训练配置。运行机械臂需要在仿真机准备 LIBERO 和模型服务，详见[部署步骤](harness-rl/console/README.md)。
+这两条命令只打印训练配置。运行机械臂需要在仿真机准备 LIBERO 和模型服务，详见[部署步骤](harness-rl/rua_console/README.md)。
 
-[![左右并排的 LIBERO 相机与模型轨迹](harness-rl/console/preview.jpg)](harness-rl/console/)
+[![左右并排的 LIBERO 相机与模型轨迹](harness-rl/rua_console/preview.jpg)](harness-rl/rua_console/)
 
 ---
 

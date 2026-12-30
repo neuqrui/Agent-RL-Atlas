@@ -2,9 +2,9 @@
 
 这套代码让同一个多轮训练框架执行两类任务。机械臂策略生成 Python，在 LIBERO 中移动和抓取。办公策略通过 OpenCode 操作文件或 MCP 工具。两者共用 Uni-Agent 的请求网关、轨迹采集和 veRL 的参数更新。
 
-[观看实录与实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo) · [本地语音控制台](console/README.md) · [上游依赖与改动](THIRD_PARTY.md)
+[Uni-Agent 源码](uni-agent/uni_agent/) · [网关与训练入口](uni-agent/README.md) · [观看实录与实验结果](https://neuqrui.github.io/Agent-RL-Atlas/#rua-demo) · [本地语音控制台](rua_console/README.md) · [上游依赖与改动](THIRD_PARTY.md)
 
-![LIBERO 控制台的主画面、腕部相机和语音操作区](console/preview.jpg)
+![LIBERO 控制台的主画面、腕部相机和语音操作区](rua_console/preview.jpg)
 
 | 环节 | RUA | Office / MCP |
 |---|---|---|
@@ -25,12 +25,12 @@ bash run.sh office plan
 python -m unittest discover -s tests -v
 ```
 
-训练机使用 Linux、CUDA、Git、uv。脚本将固定版本的依赖放进本目录的 `.deps/`，原有的训练环境保持不变。
+训练机使用 Linux、CUDA、Git、uv。两类训练都直接加载仓库中的 `uni-agent/uni_agent/`。`setup.sh train` 将 veRL 安装到 `uni-agent/verl/` 并应用训练补丁。办公和机器人环境的外部依赖仍在 `.deps/`。
 
 ```bash
 bash setup.sh train
-(cd .deps/uni-agent && uv sync --frozen --all-packages --python 3.12 --extra fsdp --extra vllm)
-export PYTHON="$PWD/.deps/uni-agent/.venv/bin/python"
+(cd uni-agent && uv sync --frozen --all-packages --python 3.12 --extra fsdp --extra vllm)
+export PYTHON="$PWD/uni-agent/.venv/bin/python"
 bash run.sh rua config
 bash run.sh office config
 ```
@@ -41,7 +41,7 @@ bash run.sh office config
 
 ### 1. 采集成功示范
 
-按[模拟器安装步骤](console/README.md#libero)准备 LIBERO，并启动 SAM 3 与兼容 OpenAI 工具调用的教师模型服务。以下命令使用独立的模拟器 Python。调试时可在采集命令后加 `--limit 1`。
+按[模拟器安装步骤](rua_console/README.md#libero)准备 LIBERO，并启动 SAM 3 与兼容 OpenAI 工具调用的教师模型服务。以下命令使用独立的模拟器 Python。调试时可在采集命令后加 `--limit 1`。
 
 ```bash
 export SAM3_ENDPOINT=127.0.0.1:8455

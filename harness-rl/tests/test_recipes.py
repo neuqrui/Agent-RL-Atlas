@@ -13,7 +13,7 @@ from training.rua.sc_heads import append_turn
 from training.rua.pro import variants, build
 from training.rua.sft import _convert_episode
 from training.office.runner import task_path
-from console import server
+from rua_console import server
 
 ROOT = Path(__file__).resolve().parents[1]
 
