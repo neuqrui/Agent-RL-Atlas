@@ -162,7 +162,7 @@ bash run.sh rua plan
 </details>
 
 <details>
-<summary><strong>Local Preview and Contributing</strong></summary>
+<summary><strong>Local Preview</strong></summary>
 
 在仓库根目录启动静态服务，访问 [localhost:8080](http://localhost:8080)。
 
@@ -172,6 +172,12 @@ python3 -m http.server 8080
 
 按 <kbd>/</kbd> 搜索全文，通过标题旁的 <kbd>¶</kbd> 获取小节链接。RUA 章节支持中英文切换。笔记正文、样式与交互分别位于 [index.html](index.html)、[styles.css](styles.css) 和 [script.js](script.js)。
 
-欢迎通过 [Issues](https://github.com/neuqrui/Agent-RL-Atlas/issues) 补充资料、指出公式问题或分享复现实验。反馈评测差异时，请附上模型版本、任务集、执行环境和评分方式。
-
 </details>
+
+## <img src="assets/readme/contributors.svg" width="28" height="28" align="top" alt=""> Contributors
+
+项目由 [Qirui Liu (@neuqrui)](https://github.com/neuqrui) 维护。欢迎通过 [Issues](https://github.com/neuqrui/Agent-RL-Atlas/issues) 讨论算法、反馈复现结果，或提交 [Pull Request](https://github.com/neuqrui/Agent-RL-Atlas/pulls) 补充笔记、修正公式和改进代码。反馈评测差异时，请附上模型版本、任务集、执行环境和评分方式。
+
+<p align="center">
+  <a href="https://github.com/neuqrui/Agent-RL-Atlas/graphs/contributors"><img src="https://contrib.rocks/image?repo=neuqrui/Agent-RL-Atlas" alt="GitHub contributors to Agent RL Atlas"></a>
+</p>

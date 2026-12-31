@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <style>@media (prefers-color-scheme: dark) { .halo { fill: #e8f5ff } }</style>
+  <rect class="halo" width="40" height="40" rx="10" fill="none"/>
+  <g stroke="#132444" stroke-width="2.25" stroke-linejoin="round">
+    <path d="M19 28a9 9 0 0 1 18 0v3H19Z" fill="#ffcc45"/>
+    <circle cx="28" cy="13" r="5" fill="#fff3cb"/>
+    <path d="M3 31a11 11 0 0 1 22 0v3H3Z" fill="#57d5ca"/>
+    <circle cx="14" cy="12" r="6.5" fill="#f4fbff"/>
+  </g>
+</svg>
