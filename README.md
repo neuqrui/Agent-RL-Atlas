@@ -110,8 +110,6 @@ Work 的[公开任务包](https://huggingface.co/datasets/neuqrui/general-work-q
 
 浅色线表示每次更新的平均奖励，粗线表示滑动均值。Work 统计扣除长度与轮次惩罚前的任务得分，窗口为 10 次更新。RUA 展示冻结视觉编码器并使用 Score Centering 的训练结果，窗口为 5 次更新。两图的纵轴范围不同。
 
-[Work 训练记录](https://github.com/neuqrui/agent-data-synthesis/blob/main/general-work/results/rl.csv) · [RUA 训练记录](assets/rua/training.csv) · [Python 绘图脚本](assets/readme/plot_rewards.py)
-
 ## <img src="assets/readme/motion.svg" width="28" height="28" align="top" alt=""> RUA 演示
 
 <p align="center">
