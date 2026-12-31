@@ -3,9 +3,9 @@
 </p>
 
 <p align="center">
-  <strong><a href="https://neuqrui.github.io/Agent-RL-Atlas/">Notes ↗</a></strong> &nbsp;·&nbsp;
-  <strong><a href="harness-rl/">Code</a></strong> &nbsp;·&nbsp;
-  <strong><a href="rua_console/">RUA Console</a></strong>
+  <a href="https://neuqrui.github.io/Agent-RL-Atlas/"><img src="assets/readme/notes.svg" width="23" height="23" align="top" alt=""> <strong>Notes ↗</strong></a>
+  &nbsp;&nbsp;·&nbsp;&nbsp;
+  <a href="harness-rl/"><img src="assets/readme/code.svg" width="23" height="23" align="top" alt=""> <strong>Code</strong></a>
 </p>
 
 **Agent RL Atlas** 解读多篇技术报告中的 Agent 后训练方案，梳理常用的后训练算法。笔记重点介绍如何通过**数据合成**构建可执行、可验证的任务，以及如何用 **Harness RL** 让模型从环境反馈中学习。
