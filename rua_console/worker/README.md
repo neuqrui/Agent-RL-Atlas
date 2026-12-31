@@ -2,6 +2,8 @@
 
 [server.py](../server.py) 在选定场景后启动 [start.sh](start.sh)。脚本读取 `config.local`，加载模拟器环境，调用 [episode.py](episode.py)。同一场景可接收多条指令，任务结束后保留当前物体位置。切换或重置场景会重新加载环境。
 
+[episode.py](episode.py#L384-L422) 设置执行参数并调用 [Duplex Harness](../harness/)。在仿真机装好 LIBERO 后，从仓库根目录执行 `bash rua_console/worker/start.sh --check-harness`，可检查运行时、解析器和打断模块的实际路径。
+
 | 文件 | 需要查看它的情况 |
 |---|---|
 | [config.example](config.example) | 指定策略服务、独立定位模型、SAM 3 地址或已有环境路径 |

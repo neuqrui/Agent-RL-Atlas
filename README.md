@@ -80,6 +80,7 @@ Agent-RL-Atlas/
 │   ├── patches/verl/        安装时应用的 veRL 补丁
 │   └── tests/               无需 GPU 的训练流程测试
 ├── rua_console/             可独立启动的机械臂控制台
+│   ├── harness/             PyRUA-Duplex 源码与测试
 │   ├── static/              浏览器界面、麦克风和场景列表
 │   └── worker/              在仿真机上执行指令
 ├── assets/rua/              演示视频、训练曲线和逐题评测数据
@@ -97,6 +98,7 @@ Agent-RL-Atlas/
 | [Uni-Agent 源码](harness-rl/uni-agent/uni_agent/) | [请求网关](harness-rl/uni-agent/uni_agent/gateway/) 与 [多轮采样](harness-rl/uni-agent/uni_agent/framework/) |
 | [公共训练入口](harness-rl/run.sh) | 共用 Uni-Agent 和 veRL，按任务加载环境与奖励 |
 | [全双工控制台](rua_console/) | 在浏览器并排查看仿真画面、逐轮代码与视觉观测，执行中可语音改令 |
+| [Duplex Harness](rua_console/harness/) | 从[执行主循环](rua_console/harness/pyrualean/skydive/duplex_runtime.py#L590)追踪模型如何边生成边执行，以及收到新指令后如何切换目标 |
 
 ```bash
 cd harness-rl

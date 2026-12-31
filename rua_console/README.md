@@ -1,5 +1,7 @@
 # LIBERO 语音控制台
 
+[Duplex 源码导览](harness/) · [全双工主循环](harness/pyrualean/skydive/duplex_runtime.py#L590) · [流式解析](harness/pyrualean/skydive/stream_parser.py#L149) · [指令打断](harness/pyrualean/skydive/reflex.py#L76) · [控制台接入](worker/episode.py#L384-L422)
+
 浏览器显示主视角和腕部画面，支持连续任务、中途改令、暂停和恢复。识别文字、模型生成的代码、策略耗时与通信往返时间可分开查看。此版本只连接 LIBERO 仿真。
 
 ![主相机与模型逐轮输出](preview.jpg)
@@ -19,6 +21,7 @@
 | [voice.py](voice.py) | 接收音频块、增量识别和断句 |
 | [timing.py](timing.py) | 汇总本地与仿真机计时，计算暂停时长并导出 CSV |
 | [trace_store.py](trace_store.py) | 合并实时轨迹，按需读取历史请求和图片 |
+| [harness/](harness/) | 内置 PyRUA-Duplex，解析 Python 语句、调度机械臂、处理中断并更新执行历史 |
 | [worker/](worker/) | 加载 LIBERO，执行模型代码，响应改令，回传相机和工具结果 |
 | [requirements.txt](requirements.txt) | 语音识别所需的本地依赖 |
 | [test_console.py](test_console.py) | 检查场景、指令切换、历史记录和暂停计时 |
@@ -30,16 +33,16 @@
 在 Linux 仿真机，从 Atlas 仓库根目录执行。准备好 Git、Python 3.11 和上游渲染依赖。部署控制台时无需安装训练框架。
 
 ```bash
-bash harness-rl/setup.sh rua
 bash harness-rl/setup.sh rua_console
 (
   cd harness-rl/.deps/coder
   PYTHON=python3.11 bash install/libero.sh "$PWD/.envs/libero"
   .envs/libero/bin/python -c 'import cv2' || .envs/libero/bin/python -m pip install 'opencv-python-headless<4.12'
 )
+bash rua_console/worker/start.sh --check-harness
 ```
 
-训练与采集用 Coder 版本。控制台工作进程复用模拟器环境，优先加载 Duplex 版本的 `src`。两者独立检出，避免互相覆盖。
+安装脚本拉取 Coder 来准备 LIBERO。控制台复用这个 Python 环境，默认从仓库里的 [harness/pyrualean/](harness/pyrualean/) 加载 Duplex，无需额外下载 Duplex。最后一条命令打印实际加载的源码路径。旧版的 `harness-rl/.deps/duplex` 可保留，默认启动时不会读取它。
 
 **使用 SAM 3 时**，需先获准访问权重，按上游说明配置下载或指定 `SAM3_CHECKPOINT_PATH`。另开终端启动服务，下面的 GPU 编号按实际资源调整。仅运行默认深度定位控制台可跳过此步。
 
@@ -68,7 +71,8 @@ vllm serve /models/rua-4b-rl --host 127.0.0.1 --port 8000 \
 | `RUA_LOCATOR=depth` | VLM 提框，去除桌面和机械臂后，在相邻像素的三维距离小于 1 cm 时连边，保留最大连通区域 |
 | `LOCATOR_URL`、`LOCATOR_MODEL` | 可单独配置定位模型，默认复用策略服务。网页改令实录使用 4B RL 第 35 步规划、4B SFT 第 183 步定位 |
 | `RUA_LOCATOR=sam3`、`SAM3_ENDPOINT` | 让分割服务根据文字和图像返回目标掩码 |
-| `LIBERO_ENV`、`DUPLEX_ROOT` | 已有安装时可覆盖默认路径 |
+| `LIBERO_ENV` | 指向已安装的 LIBERO 环境目录，里面应有 `pyrua-libero.env` |
+| `DUPLEX_ROOT` | 默认留空。只有要切换到外部 Duplex 版本时，才指定含 `src/pyrualean/` 的上游仓库根目录 |
 
 ## 浏览器
 

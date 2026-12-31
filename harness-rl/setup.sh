@@ -30,7 +30,12 @@ case "${1:-help}" in
     apply_once uni-agent/verl vision
     ;;
   office) checkout .deps/synthesis neuqrui/agent-data-synthesis 686a62c1587ae41f17e082c468cee1a034cda629 ;;
-  rua) checkout .deps/coder DAGroup-PKU/PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3 ;;
-  rua_console|console) checkout .deps/duplex DAGroup-PKU/PyRUA-Lean e5b83b2c1d096893a8d79ffa39f1c30038a8143e ;;
+  rua|rua_console|console)
+    if [[ "$1" != rua && ! -f "$root/../rua_console/harness/pyrualean/skydive/duplex_runtime.py" ]]; then
+        echo "Missing bundled Duplex runtime. Restore rua_console/harness from this checkout." >&2
+        exit 1
+    fi
+    checkout .deps/coder DAGroup-PKU/PyRUA-Lean fbabc0e341b0aad39cde12dd5c49e34a112846b3
+    ;;
   *) echo 'Usage: bash setup.sh train|office|rua|rua_console'; exit 2 ;;
 esac
