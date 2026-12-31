@@ -1,50 +1,54 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="620" height="482" viewBox="0 0 620 482" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="620" height="518" viewBox="0 0 620 518" role="img" aria-labelledby="title desc">
   <title id="title">Qwen3.5-4B · Work and RUA</title>
-  <desc id="desc">OfficeQA-Pro accuracy, 30.08% to 35.34%. LIBERO-PRO within-budget success, 51.88% to 63.63%. All bars span 0–100%.</desc>
-  <!-- Work: general-work/results/scores.csv, suite=officeqa-pro, missing=0. RUA: rua/pro-800.csv, solved_within_budget. -->
+  <desc id="desc">OfficeQA-Pro accuracy, Base 24.06%, SFT 30.08%, RL 35.34%. LIBERO-PRO within-budget success, SFT 51.88%, RL 63.63%. Gains relative to SFT, all tracks span 0–100%.</desc>
+  <!-- Work: general-work/results/scores.csv, officeqa-pro, missing=0. RUA: rua/pro-800.csv, solved_within_budget. -->
   <style>
     text { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif; font-variant-numeric: tabular-nums; fill:#111d36 }
     .title { font-size:32px; font-weight:700; letter-spacing:-.7px }
     .change { font-size:26px; font-weight:650 }
-    .name { font-size:22px; fill:#41526a; font-weight:500 }
+    .name { font-size:24px; fill:#41526a; font-weight:500 }
     .score { font-size:27px; font-weight:650 }
-    .sft { fill:#808fa8 }
+    .base { fill:#aab6cd } .sft { fill:#7185a5 }
     .work .bg { fill:#f2f3fe } .rua .bg { fill:#eaf9f6 }
     .work .track { fill:#dfe2f3 } .rua .track { fill:#d4eee9 }
     .work .rl { fill:#5542ca } .rua .rl { fill:#007c70 }
     @media (prefers-color-scheme: dark) {
-      text { fill:#f4f6ff } .name { fill:#c7d0e3 } .sft { fill:#8997b0 }
+      text { fill:#f4f6ff } .name { fill:#c7d0e3 } .base { fill:#637290 } .sft { fill:#a3b0c9 }
       .work .bg { fill:#191c33 } .rua .bg { fill:#10272d }
       .work .track { fill:#313550 } .rua .track { fill:#26424b }
       .work .rl { fill:#b9afff } .rua .rl { fill:#60e3cb }
     }
   </style>
   <g class="work" transform="translate(0,0)">
-    <rect class="bg" width="620" height="234" rx="15"/>
-    <g transform="translate(31 32)" fill="none" stroke="#8473ed" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1"><path d="M5 1h17l9 9v22H5zM21 1v10h10M11 17h14M11 24h9"/></g>
-    <text class="title" x="85" y="61">OfficeQA-Pro</text>
-    <text class="rl change" x="587" y="60" text-anchor="end">+5.26 pp</text>
-    <text class="name" x="32" y="127">SFT v3</text>
-    <rect class="track" x="178" y="109" width="283" height="20" rx="4"/>
-    <rect class="sft" x="178" y="109" width="91.729" height="20" rx="4"/>
-    <text class="score" x="587" y="128" text-anchor="end">30.08%</text>
-    <text class="name" x="32" y="186">RL Step 98</text>
-    <rect class="track" x="178" y="168" width="283" height="20" rx="4"/>
-    <rect class="rl" x="178" y="168" width="107.782" height="20" rx="4"/>
-    <text class="score rl" x="587" y="187" text-anchor="end">35.34%</text>
+    <rect class="bg" width="620" height="260" rx="15"/>
+    <g transform="translate(31 28)" fill="none" stroke="#8473ed" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1"><path d="M5 1h17l9 9v22H5zM21 1v10h10M11 17h14M11 24h9"/></g>
+    <text class="title" x="85" y="57">OfficeQA-Pro</text>
+    <text class="rl change" x="587" y="56" text-anchor="end">+5.26 pp</text>
+    <text class="name" x="32" y="115">Base</text>
+    <rect class="track" x="119" y="96" width="338" height="22" rx="4"/>
+    <rect class="base" x="119" y="96" width="81.323" height="22" rx="4"/>
+    <text class="score" x="587" y="116" text-anchor="end">24.06%</text>
+    <text class="name" x="32" y="169">SFT</text>
+    <rect class="track" x="119" y="150" width="338" height="22" rx="4"/>
+    <rect class="sft" x="119" y="150" width="101.654" height="22" rx="4"/>
+    <text class="score" x="587" y="170" text-anchor="end">30.08%</text>
+    <text class="name" x="32" y="223">RL</text>
+    <rect class="track" x="119" y="204" width="338" height="22" rx="4"/>
+    <rect class="rl" x="119" y="204" width="119.444" height="22" rx="4"/>
+    <text class="score rl" x="587" y="224" text-anchor="end">35.34%</text>
   </g>
-  <g class="rua" transform="translate(0,248)">
-    <rect class="bg" width="620" height="234" rx="15"/>
-    <g transform="translate(31 32)" fill="none" stroke="#10ad9e" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1"><path d="M2 31h19M7 30l2-7h7l2 7M8 16L4 9l5-4 5 9m-2-6 12-4 2 5-11 5m9-10 6 1 2 4-4 6m4-6 5 3"/><circle cx="12" cy="18" r="5"/></g>
-    <text class="title" x="85" y="61">LIBERO-PRO</text>
-    <text class="rl change" x="587" y="60" text-anchor="end">+11.75 pp</text>
-    <text class="name" x="32" y="127">SFT Step 61</text>
-    <rect class="track" x="178" y="109" width="283" height="20" rx="4"/>
-    <rect class="sft" x="178" y="109" width="158.219" height="20" rx="4"/>
-    <text class="score" x="587" y="128" text-anchor="end">51.88%</text>
-    <text class="name" x="32" y="186">RL Step 35</text>
-    <rect class="track" x="178" y="168" width="283" height="20" rx="4"/>
-    <rect class="rl" x="178" y="168" width="194.056" height="20" rx="4"/>
-    <text class="score rl" x="587" y="187" text-anchor="end">63.63%</text>
+  <g class="rua" transform="translate(0,276)">
+    <rect class="bg" width="620" height="242" rx="15"/>
+    <g transform="translate(31 28)" fill="none" stroke="#10ad9e" stroke-linejoin="round" stroke-linecap="round" stroke-width="3.1"><path d="M2 31h19M7 30l2-7h7l2 7M8 16L4 9l5-4 5 9m-2-6 12-4 2 5-11 5m9-10 6 1 2 4-4 6m4-6 5 3"/><circle cx="12" cy="18" r="5"/></g>
+    <text class="title" x="85" y="57">LIBERO-PRO</text>
+    <text class="rl change" x="587" y="56" text-anchor="end">+11.75 pp</text>
+    <text class="name" x="32" y="128">SFT</text>
+    <rect class="track" x="119" y="109" width="338" height="22" rx="4"/>
+    <rect class="sft" x="119" y="109" width="175.338" height="22" rx="4"/>
+    <text class="score" x="587" y="129" text-anchor="end">51.88%</text>
+    <text class="name" x="32" y="195">RL</text>
+    <rect class="track" x="119" y="176" width="338" height="22" rx="4"/>
+    <rect class="rl" x="119" y="176" width="215.052" height="22" rx="4"/>
+    <text class="score rl" x="587" y="196" text-anchor="end">63.63%</text>
   </g>
 </svg>
